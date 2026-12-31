@@ -1,27 +1,20 @@
-/* Small interface sounds, made on the spot. On by default, but browsers
+/* Small interface sounds, made on the spot, and recorded fireworks. On by default, but browsers
    stay silent until the visitor's first click or key press. */
 const Sound = (() => {
   let ctx = null, on = false;
-  const wake = () => { if (!on) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); } catch (e) {} };
+  const wake = () => { if (!on) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); load(); } catch (e) {} };
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, wake, true);
   const tone = (f, len, o = {}) => { const t = ctx.currentTime + (o.at || 0), a = ctx.createOscillator(), v = ctx.createGain(); a.type = o.type || 'sine'; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(o.to, t + len); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(o.vol || .08, t + .006); v.gain.exponentialRampToValueAtTime(.0001, t + len); a.connect(v).connect(ctx.destination); a.start(t); a.stop(t + len + .02); };
   const noise = (len, vol, f) => { const n = ctx.sampleRate * len, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), v = ctx.createGain(); s.buffer = b; q.type = 'lowpass'; q.frequency.value = f; v.gain.value = vol; s.connect(q).connect(v).connect(ctx.destination); s.start(); };
-  /* Fireworks the way an old arcade board made them: everything changes in steps,
-     60 times a second. A frame is [noise speed in Hz, volume 0 to 15, buzzy].
+  /* Fireworks are recordings of real ones (CC0, listed in the README): a hiss
+     going up, a crack that rolls off into a low rumble, then often a crackle.
+     Each is played a little faster or slower so no two sound the same.
      x is where it is on the screen, 0 to 1, so each one comes from its own side. */
-  const side = (x = .5) => { const p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(); if (p.pan) p.pan.value = (x - .5) * 1.4; p.connect(ctx.destination); return p; };
-  const chip = (frames, vol, out) => {
-    const F = ctx.sampleRate / 60, b = ctx.createBuffer(1, Math.ceil(F * frames.length), ctx.sampleRate), d = b.getChannelData(0); let reg = 1 + (Math.random() * 32766 | 0), step = 0;
-    for (let i = 0; i < d.length; i++) { const [hz, v, buzz] = frames[Math.min(frames.length - 1, i / F | 0)]; for (step += hz / ctx.sampleRate; step >= 1; step--) { const bit = (reg ^ (reg >> (buzz ? 6 : 1))) & 1; reg = (reg >> 1) | (bit << 14); } d[i] = (reg & 1 ? 1 : -1) * v / 15; }
-    const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; q.type = 'lowpass'; q.frequency.value = 7500; g.gain.value = vol; s.connect(q).connect(g).connect(out); s.start();
-  };
-  const rise = x => { const t = ctx.currentTime, f = 260 + Math.random() * 90, a = ctx.createOscillator(), v = ctx.createGain(), n = 18; a.type = 'square'; for (let i = 0; i < n; i++) { a.frequency.setValueAtTime(f * 2 ** (i / 9 + (i % 2) / 4), t + i / 30); v.gain.setValueAtTime(.016 * (1 - i / n * .7), t + i / 30); } a.connect(v).connect(side(x)); a.start(t); a.stop(t + n / 30); };
-  const burst = x => {
-    const R = Math.random, frames = [], k = .8 + R() * .5;
-    for (let i = 0; i < 16; i++) frames.push([9000 * k * .86 ** i, 15 - i * .75 | 0]);
-    for (let i = 0; i < 58; i++) { const left = 1 - i / 58, on = R() < .2 + left * .4; frames.push([5000 + R() * 13000, on ? 2 + left * 9 * (.5 + R() * .5) | 0 : 0, R() < .3]); }
-    chip(frames, .085, side(x));
-  };
+  const clips = {}; let bus = null;
+  const load = () => { if (bus) return; bus = ctx.createDynamicsCompressor(); bus.threshold.value = -16; bus.ratio.value = 8; bus.attack.value = .002; bus.connect(ctx.destination); for (const n of ['launch', 'boom-1', 'boom-2', 'boom-3', 'crackle-1', 'crackle-2']) fetch(`media/firework-${n}.mp3`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(b => { clips[n] = b; }).catch(() => {}); };
+  const clip = (n, x = .5, vol, at = 0) => { if (!clips[n]) return; const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = clips[n]; s.playbackRate.value = .88 + Math.random() * .24; v.gain.value = vol * (.8 + Math.random() * .4); s.connect(v); if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = (x - .5) * 1.2; v.connect(p).connect(bus); } else v.connect(bus); s.start(ctx.currentTime + at); };
+  const rise = x => clip('launch', x, .07);
+  const burst = x => { clip('boom-' + (1 + Math.random() * 3 | 0), x, .34); if (Math.random() < .65) clip('crackle-' + (1 + Math.random() * 2 | 0), x, .13, .22 + Math.random() * .2); };
   const SET = {
     open: () => { tone(440, .12, { to: 660 }); tone(880, .16, { at: .05, vol: .04 }); }, close: () => tone(520, .12, { to: 300 }), min: () => tone(600, .16, { to: 220, vol: .06 }), snap: () => tone(240, .07, { type: 'triangle', vol: .12 }), on: () => { tone(523, .12); tone(784, .2, { at: .09 }); },
     fly: () => noise(1.8, .16, 520), whistle: rise, boom: burst, key: () => tone(1200, .025, { type: 'square', vol: .012 }),

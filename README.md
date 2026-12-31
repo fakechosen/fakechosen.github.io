@@ -24,4 +24,4 @@ Run `python -m http.server` in this folder and open http://localhost:8000. Add `
 
 ## Credits
 
-Type: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License, in `fonts/`). Map: [Natural Earth](https://www.naturalearthdata.com/). Weather: [Open-Meteo](https://open-meteo.com/).
+Type: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License, in `fonts/`). Map: [Natural Earth](https://www.naturalearthdata.com/). Weather: [Open-Meteo](https://open-meteo.com/). Firework sounds, all CC0: [rubberduck](https://opengameart.org/node/92774), and [johnnyguitar01](https://freesound.org/s/422079), [LOVEBURD](https://freesound.org/s/376660), [j1987](https://freesound.org/s/140717) and [craigsmith](https://freesound.org/s/675773) on Freesound.
