@@ -49,8 +49,7 @@ html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not
 .part h4 { display: flex; align-items: center; min-height: 34px; margin: 0 0 6px -46px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; } .part h4 svg { width: 34px; height: 34px; padding: 7px; margin-right: 12px; border-radius: 10px; background: var(--tint-2); color: var(--blue-ink); } .part.academics h4 svg { background: var(--blue); color: #fff; }
 .part li span, .part li time { display: block; } .part li time { color: var(--soft); font-size: 15px; } .part li p { margin-top: 4px; }
 
-/* Whiskey: one big picture, three small ones */
-.dog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; } .dog img { width: 100%; border-radius: 9px; } .dog img:first-child { grid-column: 1 / -1; border-radius: 12px; }
+.dog { width: 100%; margin-top: 10px; border-radius: 12px; }
 
 /* ==================== The desktop ==================== */
 .os, .os body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #0a2384; }
