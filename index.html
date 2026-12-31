@@ -145,6 +145,7 @@
         <path class="route" id="leg-0" d="M365.8 89.9Q344.1 105.9 322.4 94.1"/>
         <path class="route" id="leg-1" d="M322.4 94.1C260.4 10 138.2 10 62.2 86.8"/>
         <path class="route" id="leg-2" d="M62.2 86.8C38.2 77.8 41.9 57.1 65.9 51.1"/>
+        <path class="route back" id="leg-3" d="M65.9 51.1C135.9 -6 285.8 -6 365.8 89.9"/>
         <g class="pin" data-stop="0"><circle class="halo" cx="365.8" cy="89.9" r="9"/><circle cx="365.8" cy="89.9" r="4.5"/><text x="365.8" y="76.9" text-anchor="middle">India</text></g>
         <g class="pin" data-stop="1"><circle class="halo" cx="322.4" cy="94.1" r="9"/><circle cx="322.4" cy="94.1" r="4.5"/><text x="318.4" y="114.1" text-anchor="middle">Dubai</text></g>
         <g class="pin" data-stop="2"><circle class="halo" cx="62.2" cy="86.8" r="9"/><circle cx="62.2" cy="86.8" r="4.5"/><text x="73.2" y="99.8" text-anchor="start">Florida</text></g>
@@ -155,7 +156,8 @@
         <article class="stop" id="stop-india" data-stop="0">
           <h3>India</h3>
           <ul>
-            <li><b>Home</b><time>Where it starts</time><p>I'm from India. Everything else on this map came after.</p></li>
+            <li><b>Home</b><time>Where it starts</time><p>I'm from India. I came back to work here for a while, between Florida and Toronto.</p></li>
+            <li><b>Airbnb support, Teleperformance, Gurugram</b><time>December 2025 to July 2026</time><p>I sorted out bookings, accounts and service problems for guests and hosts, the urgent ones first.</p></li>
           </ul>
         </article>
         <article class="stop" id="stop-dubai" data-stop="1">
@@ -167,16 +169,19 @@
         <article class="stop" id="stop-florida" data-stop="2">
           <h3>Florida</h3>
           <ul>
-            <li><b>Full Sail University, Winter Park</b><time>Graduated with a 3.85 GPA</time><p>Bachelor of Science in Game Development. This is where I learned to build them properly.</p></li>
+            <li><b>Full Sail University, Winter Park</b><time>2022 to 2024, graduated with a 3.85 GPA</time><p>Bachelor of Science in Game Development. This is where I learned to build them properly.</p></li>
             <li><b>The Game</b><time>Summer 2023</time><p>I led a team of five. Three months of work, one very angry robot. <a href="#game-thegame">See it</a></p></li>
             <li><b>Chat server and BlazeRunners</b><time>2024</time><p>A year of networking: first a chat server on my own, then a racing game with a team of four. <a href="#game-blazerunners">See it</a></p></li>
-            <li><b>Walt Disney World</b><time>January to June 2025</time><p>Cast member on Star Wars: Rise of the Resistance.</p></li>
+            <li><b>Campus tour guide, Full Sail</b><time>September 2023 to August 2024</time><p>I walked future students and their families around campus while studying full time.</p></li>
+            <li><b>Cashier, Mobil, Orlando</b><time>February to November 2024</time><p>Part time, at the counter and the pumps.</p></li>
+            <li><b>Walt Disney World</b><time>January to July 2025</time><p>Cast member on Star Wars: Rise of the Resistance, keeping big crowds safe and moving.</p></li>
           </ul>
         </article>
         <article class="stop" id="stop-toronto" data-stop="3">
           <h3>Toronto</h3>
           <ul>
-            <li><b>Artificial Intelligence, Seneca Polytechnic</b><time>Now</time><p>A graduate certificate in AI, on top of the games degree.</p></li>
+            <li><b>Artificial Intelligence, Seneca Polytechnic</b><time>2026 to now</time><p>A graduate certificate in AI, on top of the games degree.</p></li>
+            <li><b>Cineplex</b><time>Now</time><p>Customer service representative, alongside school.</p></li>
             <li><b>UnboxedOS</b><time>Now, in beta</time><p>My storage-trading game. It runs in your browser, and I'm still adding to it. <a href="#game-unboxedos">See it</a></p></li>
           </ul>
         </article>
@@ -191,7 +196,7 @@
       <div class="face"><canvas class="me"></canvas><img src="media/jai.png" width="420" height="420" alt="Jai, with messy dark hair and white glasses"></div>
       <div class="text">
         <p class="lead">I'm Jai. I make games, and lately I'm teaching computers to think a little.</p>
-        <p>I'm from India. I studied game development at Full Sail in Florida, and now I'm doing AI at Seneca in Toronto. In between I worked on the Rise of the Resistance ride at Walt Disney World. Yes, I like Star Wars.</p>
+        <p>I'm from India. I studied game development at Full Sail in Florida, and now I'm doing AI at Seneca in Toronto and working in customer service at Cineplex. In between I worked on the Rise of the Resistance ride at Walt Disney World. Yes, I like Star Wars.</p>
         <p>Away from the keyboard I build PCs, 3D print things, collect old consoles and play too many competitive games. My dog sleeps through all of it.</p>
         <h3>What I work with</h3>
         <ul class="tools">
@@ -264,6 +269,13 @@
   <a href="#terminal" data-app="terminal" class="extra"><i class="tile" data-icon="terminal"></i><span>Terminal</span></a>
   <a href="#settings" data-app="settings" class="extra"><i class="tile" data-icon="settings"></i><span>Settings</span></a>
 </nav>
+
+<div id="trip" class="extra" role="group" aria-label="Location">
+  <button id="trip-prev" aria-label="Previous location"></button>
+  <span id="trip-name"></span>
+  <button id="trip-hold"></button>
+  <button id="trip-next" aria-label="Next location"></button>
+</div>
 
 <div id="snap" aria-hidden="true"></div>
 <div id="menu" role="menu" hidden></div>
