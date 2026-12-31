@@ -16,6 +16,8 @@ My website: a desktop you can poke around in. Plain HTML, CSS and JavaScript, no
 
 **Add a project:** copy one `<article class="game">` block in `index.html`, change the `id`, the text, the Game or App label and the pictures. It shows up in the Projects window and in search on its own.
 
+**Add a tool:** add a `<span>` to the `.tools` list in `index.html`. If a project names it under "Made with", it turns into a button that links to that project.
+
 **UnboxedOS window:** it uses itch.io's own embed. If a new build gets a new number on itch.io, update `data-src` on `#play` in `index.html`.
 
 ## Look at it on your computer

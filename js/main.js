@@ -6,6 +6,9 @@
     games: pad('<path d="M3 7.500A2.500 2.500 0 0 1 5.500 5h3.700a2 2 0 0 1 1.600.8L12.300 7.800h6.200A2.500 2.500 0 0 1 21 10.300v6.200a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500z"/><path d="M3 11.300h18"/>'),
     journey: pad('<circle cx="6" cy="19" r="2.300"/><circle cx="18" cy="5" r="2.300"/><path d="M8.300 19H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.700"/>'),
     about: pad('<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/>'),
+    toolbox: pad('<rect x="3" y="8" width="18" height="11.500" rx="2.500"/><path d="M8.500 8V6.500A2 2 0 0 1 10.500 4.500h3a2 2 0 0 1 2 2V8M3 13.200h6.500M14.500 13.200H21M9.500 11.500h5v3.500h-5z"/>'),
+    engines: pad('<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'), code: pad('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>'),
+    art: pad('<path d="M4 20l1.200-4.800L16 4.400a2 2 0 0 1 2.800 0l.8.8a2 2 0 0 1 0 2.800L8.800 18.800zM13.500 7l3.500 3.500"/>'), hood: pad('<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.500V7M14 3.500V7M10 17v3.500M14 17v3.500M3.500 10H7M3.500 14H7M17 10h3.500M17 14h3.500"/>'),
     follow: pad('<path d="M10 14a4.500 4.500 0 0 0 6.500.3l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.500 1.500"/><path d="M14 10a4.500 4.500 0 0 0-6.500-.3l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.500-1.500"/>'),
     bricks: pad('<path d="M3 5h5.300v3.500H3zM10.300 5h3.400v3.500h-3.400zM15.700 5H21v3.500h-5.300zM3 10.500h3.500M17.500 10.500H21M7 20h10"/><circle cx="12" cy="14.500" r="1.400"/>'),
     terminal: pad('<path d="M5 7l5 5-5 5M12.500 18H19"/>'),
@@ -94,6 +97,16 @@
   shelf.addEventListener('wheel', e => { if (shelf.scrollWidth > shelf.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); shelf.scrollLeft += e.deltaY; } }, { passive: false });
   shelf.onclick = e => { const b = e.target.closest('button'); if (b) game(b.dataset.game); }; game(games[0].id);
 
+  /* ---------- Toolbox: a tool that a project lists under "Made with" becomes a button ---------- */
+  const made = $('#made');
+  for (const t of $$('.tools span')) {
+    const n = t.textContent, find = n === 'TCP/IP' ? 'TCP' : n, words = g => $$('dl div', g).filter(d => $('dt', d).textContent === 'Made with').map(d => $('dd', d).textContent).join(' ').split(/[\s,]+/);
+    const used = games.filter(g => words(g).includes(find)); if (!used.length) continue;
+    const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', 'false'); t.replaceWith(b);
+    b.onclick = () => { $$('.tools button').forEach(x => x.setAttribute('aria-pressed', x === b)); made.innerHTML = `<p>Made with ${n}</p>` + used.map(g => `<a href="#${g.id}">${g.dataset.short}</a>`).join(''); };
+  }
+  $('.tools button').click();
+
   /* ---------- Windows that show another site ---------- */
   function load(id, src, link, title) {
     const s = $(`#${id} .screen`); s.dataset.link = link; s.innerHTML = ''; const f = document.createElement('iframe'); f.title = title || s.dataset.title; f.allow = 'autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
@@ -153,7 +166,7 @@
   /* ---------- Search ---------- */
   const box = $('#search'), q = $('#q'), hits = $('#hits'); let list = [], sel = 0, before = null;
   const INDEX = [
-    ...Object.keys(Windows.names).filter(k => k !== 'trailer').map(k => ({ t: Windows.names[k], s: 'App', k: { play: 'game unboxedos', bricks: 'game play', follow: 'social links contact', settings: 'wallpaper theme dark weather' }[k] || '', f: () => Windows.open(k) })),
+    ...Object.keys(Windows.names).filter(k => k !== 'trailer').map(k => ({ t: Windows.names[k], s: 'App', k: { play: 'game unboxedos', bricks: 'game play', toolbox: 'skills tools ' + $('.tools').textContent, follow: 'social links contact', settings: 'wallpaper theme dark weather' }[k] || '', f: () => Windows.open(k) })),
     ...games.map(g => ({ t: g.dataset.short.replace('\u200b', ''), s: $('.kind', g).textContent, k: 'project ' + $('dl', g).textContent, f: () => route('#' + g.id) })), ...CITY.map((c, i) => ({ t: 'Fly to ' + c.name, s: 'Place', k: $('#stop-' + c.id).textContent, f: () => route('#stop-' + c.id) })),
     ...$$('.links a').map(a => ({ t: $('b', a).textContent, s: 'Link', k: 'follow social', f: () => a.click() })), ...Object.entries(ACT).filter(([k]) => k !== 'search').map(([, a]) => ({ t: a[0], s: 'Action', k: '', f: a[1] })),
   ];

@@ -9,7 +9,7 @@ const Windows = (() => {
   const wins = {}, hooks = {}, body = document.body, snap = $('#snap'); let z = 10, front = null, quiet = false;
   /* Where each window first appears. x and y are 0 to 1 across the free space. h = 0 fits the content. */
   const PLACE = {
-    games: { w: 448, h: 720, x: 1, y: 0 }, journey: { w: 392, h: 0, x: 0, y: 0 }, about: { w: 440, h: 0, x: .22, y: .3 }, follow: { w: 380, h: 0, x: .74, y: .3 },
+    games: { w: 448, h: 720, x: 1, y: 0 }, journey: { w: 392, h: 0, x: 0, y: 0 }, about: { w: 440, h: 0, x: .22, y: .3 }, toolbox: { w: 430, h: 0, x: .5, y: .3 }, follow: { w: 380, h: 0, x: .74, y: .3 },
     play: { w: 1120, h: 740, x: 1, y: 0 }, trailer: { w: 900, h: 550, x: .4, y: .4 }, bricks: { w: 680, h: 554, x: .42, y: .35 }, terminal: { w: 620, h: 400, x: .3, y: .6 }, settings: { w: 480, h: 0, x: .62, y: .25 },
   };
   const emit = (id, k) => { (hooks[id + ':' + k] || []).forEach(f => f()); (hooks['*:' + k] || []).forEach(f => f(id)); };
