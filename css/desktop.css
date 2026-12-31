@@ -40,6 +40,9 @@ html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not
 #map { width: 100%; } .land { fill: #d5e1fb; } .route { fill: none; stroke: var(--blue); stroke-width: 1.800; stroke-dasharray: 1 5; stroke-linecap: round; } .pin circle { fill: var(--blue); } .pin .halo { opacity: 0; } .pin text { font: 600 12px Geist, sans-serif; fill: var(--ink); }
 #foot { max-width: 720px; margin: 0 auto; padding: 30px 22px 60px; color: var(--soft); }
 
+/* Whiskey: one big picture, three small ones */
+.dog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; } .dog img { width: 100%; border-radius: 9px; } .dog img:first-child { grid-column: 1 / -1; border-radius: 12px; }
+
 /* ==================== The desktop ==================== */
 .os, .os body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #0a2384; }
 .os #foot { display: none; }
