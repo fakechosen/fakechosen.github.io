@@ -2,10 +2,11 @@
    Each layer slides by a different amount, which is what turns the head. */
 const Facecam = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), cam = $('#cam'), talk = $('#talk');
-  const N = 420, C = { skin: '#e9a77f', skin2: '#cf8662', lip: '#a85648', hair: '#0a1a5c', hair2: '#2c55cc', hair3: '#16308c', frame: '#ffffff', eye: '#0a1440', suit: '#e2414f', suit2: '#b92b43', web: '#8d1d38', strap: '#173aa8', strap2: '#3f74f5' };
+  const N = 420, C = { skin: '#e9a77f', skin2: '#cf8662', lip: '#a85648', hair: '#101d62', hair2: '#2d53cd', hair3: '#091343', frame: '#ffffff', eye: '#0a1440', suit: '#e2414f', suit2: '#b92b43', web: '#8d1d38', strap: '#173aa8', strap2: '#3f74f5' };
   const faces = $$('canvas.me').map(c => { c.width = c.height = N; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Jai, with messy dark hair and white glasses, looking at your pointer'); return c; }), pens = faces.map(c => c.getContext('2d'));
   const L = { x: 0, y: 0, ex: 0, ey: 0 }; let key = '', shut = 0, blink = 2500, px = null, py = 0, seen = performance.now(), asleep = false, other = null, tt, talking = 0, happy = 0;
 
+  const HAIR = 'M124 216Q104 198 100 172L76 182Q84 162 94 150L62 142Q82 132 92 116L72 94Q98 98 112 82L106 54Q128 64 146 50Q176 24 214 26L230 8Q236 22 250 28Q298 38 318 76L344 78Q332 90 334 104Q346 142 330 180Q326 202 312 220Q308 196 298 170Q294 184 284 192Q270 178 262 158Q256 180 240 190Q226 176 218 156Q206 180 184 189Q180 174 184 158Q164 178 144 187Q144 176 150 164Q130 186 124 216Z';
   function draw(g, o) {
     const fill = (c, d) => { g.fillStyle = c; g.fill(new Path2D(d)); }, line = (c, w, d) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); };
     const at = (d, f) => { g.save(); g.translate(L.x * d, L.y * d * .6); f(); g.restore(); };
@@ -16,9 +17,9 @@ const Facecam = (() => {
       line(C.web, 3, 'M210 344V420M176 338L150 420M244 338L270 420M148 358Q210 388 272 358M136 388Q210 420 284 388M84 372L66 420M336 372L354 420');
       fill(C.strap, 'M96 346L132 336C124 362 120 390 120 420H78C80 390 86 366 96 346Z'); fill(C.strap, 'M324 346L288 336C296 362 300 390 300 420H342C340 390 334 366 324 346Z'); fill(C.strap2, 'M96 346L108 342C98 368 92 392 92 420H78C80 390 86 366 96 346Z');
     });
-    at(4, () => { fill(C.skin2, 'M176 280H244V322Q210 352 176 322Z'); });
+    at(4, () => { fill(C.skin2, 'M170 280H250V322Q210 354 170 322Z'); });
     /* Head */
-    at(6, () => fill(C.hair, 'M112 226C84 176 90 96 146 66C196 38 274 44 308 88C338 128 332 190 308 230Z'));
+    at(6, () => fill(C.hair, 'M118 252C92 190 96 96 146 66C196 38 274 44 306 88C334 128 330 200 300 252Z'));
     at(5, () => { fill(C.skin2, 'M112 214C98 208 92 226 98 242C102 256 112 262 122 256ZM308 214C322 208 328 226 322 242C318 256 308 262 298 256Z'); });
     at(9, () => {
       fill(C.skin, 'M118 150H302V222C302 274 262 314 210 322C158 314 118 274 118 222Z');
@@ -43,11 +44,11 @@ const Facecam = (() => {
       for (const x of [172, 248]) { g.beginPath(); g.roundRect(x - 32, 199, 64, 50, 15); g.fillStyle = '#ffffff24'; g.fill(); g.strokeStyle = C.frame; g.lineWidth = 6; g.stroke(); }
       line(C.frame, 6, 'M204 218Q210 212 216 218M140 216L118 210M280 216L302 210');
     });
-    /* Fringe, swept to one side */
+    /* Messy hair, swept to one side: one mass, a shaded side, then lit locks */
     at(12, () => {
-      fill(C.hair, 'M106 204C84 158 78 118 104 94L88 90C108 74 120 72 132 70C142 46 178 32 200 36L194 24C216 26 228 32 238 38C284 40 318 66 322 104L338 108C332 116 330 120 328 126C338 156 328 186 314 212C310 194 304 180 294 168C296 180 294 188 288 196C274 184 262 174 248 164C250 176 246 186 238 194C222 186 208 174 196 158C194 172 186 184 174 192C170 182 168 174 168 164C150 172 134 182 126 200C122 194 120 188 120 182C112 188 108 196 106 204Z');
-      fill(C.hair3, 'M238 38C284 40 318 66 322 104L338 108C332 116 330 120 328 126C338 156 328 186 314 212C310 194 304 180 294 168C300 120 280 70 238 38Z');
-      fill(C.hair2, 'M132 92C156 64 196 56 226 66C190 68 160 82 142 112C136 108 132 100 132 92ZM152 128C176 92 222 84 262 104C222 102 190 116 174 144C164 142 156 136 152 128ZM112 138C110 126 114 114 122 106C122 124 126 138 134 150C124 150 116 146 112 138Z');
+      fill(C.hair, HAIR); g.save(); g.clip(new Path2D(HAIR)); fill(C.hair3, 'M252 0Q322 92 292 240H370V0Z'); g.restore();
+      fill(C.hair2, 'M238 42Q162 42 120 108Q172 74 238 42ZM250 62Q186 74 156 142Q204 100 250 62ZM262 84Q226 108 218 150Q246 120 262 84ZM112 108Q94 132 104 166Q114 136 112 108Z');
+      fill(C.hair, 'M284 66Q318 96 312 150Q304 104 284 66Z');
     });
   }
   function tick(t) {
