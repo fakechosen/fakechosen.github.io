@@ -55,7 +55,7 @@ const Facecam = (() => {
   /* ---------- Talking ---------- */
   function hush() { clearTimeout(tt); talk.classList.remove('on'); }
   function say(text, ms) { if (cam.hidden) return; clearTimeout(tt); talk.textContent = text; talk.classList.add('on'); talking = text === 'Zzz' ? 0 : performance.now() + Math.min(2600, text.length * 45); tt = setTimeout(hush, ms || 1800 + text.length * 55); }
-  const once = {}, REACT = { games: 'Start with UnboxedOS. It’s the new one.', play: 'Careful with courier fees. Some buyers are lying.', journey: 'Pick a stop and we’ll fly there.', follow: 'New games land on itch.io first.', bricks: 'I wrote the first one in a C++ console.', terminal: 'Type help. Or sudo, if you’re brave.', settings: 'Try the snow.' };
+  const once = {}, REACT = { games: 'Start with UnboxedOS. It’s the new one.', play: 'Careful with courier fees. Some buyers are lying.', journey: 'Pick a stop and we’ll fly there.', toolbox: 'Pick one, see what I made.', follow: 'New games land on itch.io first.', bricks: 'I wrote the first one in a C++ console.', terminal: 'Type help. Or sudo, if you’re brave.', settings: 'Try the snow.' };
   Windows.on('*', 'open', id => { if (REACT[id] && !once[id] && !small()) { once[id] = 1; say(REACT[id]); } });
   const LINES = ['That’s me. Hi.', 'Drag a window to the edge of the screen.', 'Click the landmarks. Every city does something.', 'UnboxedOS needs playtesters. Just saying.', 'The light outside is real. Toronto time.', 'Press / to search for anything.', 'There’s a terminal in the dock. It bites.']; let n = 0;
 
