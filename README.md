@@ -1,2 +1,27 @@
 # fakechosen.github.io
-Portfolio website
+
+My website: a desktop you can poke around in. Plain HTML, CSS and JavaScript, no build step, hosted on GitHub Pages.
+
+## Change things
+
+| To change | Edit |
+| --- | --- |
+| Any text, games, journey stops, links | `index.html` (each part is labelled with a comment) |
+| Colours and layout | `css/desktop.css` |
+| Pictures | `media/` |
+| What the facecam says | `REACT` and `LINES` in `js/facecam.js` |
+| Terminal commands | `CMD` in `js/main.js` |
+| The cities and their light | `js/world.js` |
+| Brick Breaker levels | `LEVELS` in `js/bricks.js`, one letter per brick |
+
+**Add a game:** copy one `<article class="game">` block in `index.html`, change the `id`, the text and the pictures. It shows up in the Games window and in search on its own.
+
+**UnboxedOS window:** it uses itch.io's own embed. If a new build gets a new number on itch.io, update `data-src` on `#play` in `index.html`.
+
+## Look at it on your computer
+
+Run `python -m http.server` in this folder and open http://localhost:8000. Add `?simple` for the plain version.
+
+## Credits
+
+Type: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License, in `fonts/`). Map: [Natural Earth](https://www.naturalearthdata.com/). Weather: [Open-Meteo](https://open-meteo.com/).
