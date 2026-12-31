@@ -3,6 +3,8 @@ const Bricks = (() => {
   const cv = $('#brick-canvas'), g = cv.getContext('2d'), W = 960, H = 720, calm = matchMedia('(prefers-reduced-motion: reduce)');
   /* One letter per brick. a to d are shades, # needs two hits, + drops a power-up. */
   const LEVELS = [
+    ['India', '#e6eeff', [
+      '........#........', '.......###.......', '......##+##......', '#.....#####.....#', 'b...c..###..c...b', 'b..ccc.###.ccc..b', 'b.##+#######+##.b', 'b.##a##a+a##a##.b', 'b.##a##aaa##a##.b', 'aaaaaaaaaaaaaaaaa']],
     ['Dubai', '#c9dcff', [
       '........#........', '........#........', '........+........', '.......###.......', '..b....###....b..', '..bb...#+#...bb..', '..bbb..###...bbb.', 'a.bbb.#####.ab+.a', 'aa+bb.##+##.aabba', 'aaaaaa#####aaaaaa']],
     ['Florida', '#a9c8ff', [
@@ -49,7 +51,7 @@ const Bricks = (() => {
     }
     for (const p of [...drops]) { p.y += 170 * d; if (p.y > H - 56 && p.y < H - 30 && Math.abs(p.x - pad.x) < pad.w / 2 + 16) { drops.splice(drops.indexOf(p), 1); Sound.play('power'); score += 20; if (p.k === 'wide') { pad.w = 230; pad.t = 14; } else { const b = balls.find(b => !b.held); if (b) for (const s of [-.45, .45]) { const a = Math.atan2(b.vy, b.vx) + s, q = Math.hypot(b.vx, b.vy); balls.push({ x: b.x, y: b.y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, trail: [] }); } } } else if (p.y > H + 20) drops.splice(drops.indexOf(p), 1); }
     if (!balls.length) { lives--; shake = calm.matches ? 0 : 1; Sound.play('lose'); if (lives) serve(); else { mode = 'over'; Facecam.say('One more go?'); } }
-    if (!bricks.length) { if (level < 2) { mode = 'next'; wait = 1.1; Sound.play('win'); } else { mode = 'won'; Sound.play('win'); World.fireworks(10); Facecam.say('You cleared the whole trip!'); } }
+    if (!bricks.length) { if (level < LEVELS.length - 1) { mode = 'next'; wait = 1.1; Sound.play('win'); } else { mode = 'won'; Sound.play('win'); World.fireworks(10); Facecam.say('You cleared the whole trip!'); } }
   }
   const text = (s, x, y, size, col = '#fff', al = 'center', wt = 600) => { g.font = `${wt} ${size}px Geist, sans-serif`; g.textAlign = al; g.fillStyle = col; g.fillText(s, x, y); };
   const tap = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click', round = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
@@ -63,7 +65,7 @@ const Bricks = (() => {
     for (const b of balls) { if (mode === 'title') break; b.trail.forEach(([x, y], i) => { g.globalAlpha = .25 * (1 - i / 9); g.fillStyle = '#8db3ff'; g.beginPath(); g.arc(x, y, 9 - i * .7, 0, 7); g.fill(); }); g.globalAlpha = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, 9, 0, 7); g.fill(); }
     if (mode !== 'title') { text(LEVELS[level][0], 24, 38, 24, '#fff', 'left'); text(String(score), W / 2, 38, 26); for (let i = 0; i < lives; i++) { g.fillStyle = '#fff'; g.beginPath(); g.arc(W - 30 - i * 28, 30, 9, 0, 7); g.fill(); } }
     if (mode === 'play' && balls[0] && balls[0].held) text(tap === 'Tap' ? 'Tap to launch' : 'Click or press space to launch', W / 2, H - 120, 24, '#c9dcff', 'center', 500);
-    const card = { title: ['Brick Breaker', 'Three cities. Break all of them.', tap + ' to play'], over: ['Game over', `You scored ${score}. Your best is ${best}.`, tap + ' to try again'], won: ['You made it to Toronto', `You scored ${score}. Your best is ${best}.`, tap + ' to play again'], pause: ['Paused', '', tap + ' to keep going'] }[mode];
+    const card = { title: ['Brick Breaker', 'Four stops, from India to Toronto.', tap + ' to play'], over: ['Game over', `You scored ${score}. Your best is ${best}.`, tap + ' to try again'], won: ['You made it to Toronto', `You scored ${score}. Your best is ${best}.`, tap + ' to play again'], pause: ['Paused', '', tap + ' to keep going'] }[mode];
     if (card) { if (mode !== 'title') { g.fillStyle = '#071340cc'; g.fillRect(0, 0, W, H); } text(card[0], W / 2, H / 2 + (mode === 'title' ? 130 : -20), 64); text(card[1], W / 2, H / 2 + (mode === 'title' ? 176 : 28), 26, '#c9dcff', 'center', 400); const y = H / 2 + (mode === 'title' ? 212 : 66); g.fillStyle = '#fff'; round(W / 2 - 130, y, 260, 60, 15); text(card[2], W / 2, y + 39, 25, '#1243c9'); }
   }
   function loop(t) { raf = 0; if (!Windows.isOpen('bricks')) return; const d = Math.min(.033, (t - last) / 1000 || 0); last = t; if (mode === 'play') step(d); if (mode === 'next' && (wait -= d) <= 0) { mode = 'play'; load(level + 1); } draw(d); raf = requestAnimationFrame(loop); }
@@ -73,7 +75,7 @@ const Bricks = (() => {
   addEventListener('keydown', e => { if (Windows.front !== 'bricks' || e.target.tagName === 'INPUT') return; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); if (e.key === ' ' && !e.repeat && !(e.target.tagName === 'BUTTON')) press(); if (e.key === 'p' && (mode === 'play' || mode === 'pause')) mode = mode === 'play' ? 'pause' : 'play'; keys[e.key] = true; }); addEventListener('keyup', e => { keys[e.key] = false; });
   const pause = () => { if (mode === 'play') mode = 'pause'; keys = {}; };
   /* The title screen shows the Toronto bricks behind the text. */
-  function title() { bricks = []; LEVELS[2][2].forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') bricks.push({ x: OX + x * (BW + GAP), y: OY + 20 + y * (BH + GAP), c, hp: 2, in: calm.matches ? 1 : -(x * .02 + y * .04) }); })); level = 2; }
+  function title() { bricks = []; LEVELS[3][2].forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') bricks.push({ x: OX + x * (BW + GAP), y: OY + 20 + y * (BH + GAP), c, hp: 2, in: calm.matches ? 1 : -(x * .02 + y * .04) }); })); level = 3; }
   Windows.on('bricks', 'open', () => { if (mode === 'title') title(); start(); setTimeout(() => cv.focus({ preventScroll: true }), 30); }); Windows.on('bricks', 'min', pause); Windows.on('bricks', 'close', () => { mode = 'title'; World.fly(World.HOME); }); Windows.on('*', 'focus', id => { if (id !== 'bricks') pause(); }); document.addEventListener('visibilitychange', () => document.hidden && pause());
   /* While you play, Jai watches the ball. */
   Facecam.watch(() => { const b = balls[0]; if (mode !== 'play' || !b || !Windows.isOpen('bricks')) return null; const r = cv.getBoundingClientRect(); return { x: r.x + b.x / W * r.width, y: r.y + b.y / H * r.height }; });

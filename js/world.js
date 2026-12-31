@@ -1,5 +1,5 @@
 /* The wallpaper.
-   One long panorama, Dubai to Florida to Toronto, drawn on a canvas. The camera
+   One long panorama, India to Dubai to Florida to Toronto, drawn on a canvas. The camera
    slides along it when you travel. Each city uses its own real local time for
    the light. Units: the screen is always 900 units tall, y goes up as negative
    numbers from the waterline, and x = 0 is the middle of a city. */
@@ -9,11 +9,12 @@ const World = (() => {
   const mix = (a, b, t) => a + (b - a) * t;
 
   const CITIES = [
+    { id: 'india', name: 'India', zone: 'Asia/Kolkata', lat: 27.17, lon: 78.04 },
     { id: 'dubai', name: 'Dubai', zone: 'Asia/Dubai', lat: 25.2, lon: 55.27 },
     { id: 'florida', name: 'Florida', zone: 'America/New_York', lat: 28.6, lon: -81.34 },
     { id: 'toronto', name: 'Toronto', zone: 'America/Toronto', lat: 43.65, lon: -79.38 },
   ];
-  const HOME = 2;
+  const DUBAI = 1, FLORIDA = 2, TORONTO = 3, HOME = TORONTO, LAST = CITIES.length - 1;
   const GAP = { far: 2400, mid: 3000, near: 3800 };
   const WATERLINE = .87;
 
@@ -101,6 +102,45 @@ const World = (() => {
       leaves.moveTo(tx, -h - 1.5 * s); leaves.quadraticCurveTo(mx, my - 4 * s, ex, ey); leaves.quadraticCurveTo(mx - cx * 5 * s, my + 7 * s, tx, -h + 2.5 * s); leaves.closePath();
     }
   }
+
+  /* ---------- India ---------- */
+  const TAJ = { w: 176, top: -372 };
+  const onion = (p, x, y, r, h) => { p.moveTo(x - r * .8, y); p.bezierCurveTo(x - r * 1.45, y - h * .42, x - r * .5, y - h * .78, x, y - h); p.bezierCurveTo(x + r * .5, y - h * .78, x + r * 1.45, y - h * .42, x + r * .8, y); p.closePath(); };
+  const arch = (p, x, y, w, h) => { p.moveTo(x - w / 2, y); p.lineTo(x - w / 2, y - h * .55); p.quadraticCurveTo(x - w / 2, y - h * .84, x, y - h); p.quadraticCurveTo(x + w / 2, y - h * .84, x + w / 2, y - h * .55); p.lineTo(x + w / 2, y); p.closePath(); };
+  const india = city(add => {
+    const r = random(29);
+    /* The Himalayas, far behind everything */
+    const hill = add('far', 'far', { a: .55 }), snow = add('far', 'cloud', { a: .3 });
+    for (let x = -GAP.far / 2; x < GAP.far / 2; x += 118 + r() * 50) { const w = 150 + r() * 90, h = 130 + r() * 130; poly(hill, x - w, 0, x - w * .4, -h * .55, x, -h, x + w * .34, -h * .6, x + w, 0); poly(snow, x - w * .16, -h * .82, x, -h, x + w * .137, -h * .84, x + w * .05, -h * .78, x - w * .04, -h * .86); }
+    /* Temple towers and the Qutub Minar */
+    const temple = add('far', 'far');
+    for (const [x, w, h] of [[-420, 70, 190], [-352, 50, 130], [330, 62, 170], [392, 84, 232], [462, 54, 140], [-760, 80, 200], [780, 76, 190]]) {
+      temple.moveTo(x - w / 2, 0); temple.lineTo(x - w / 2, -h * .3); temple.quadraticCurveTo(x - w * .42, -h * .75, x - w * .1, -h * .92); temple.lineTo(x + w * .1, -h * .92); temple.quadraticCurveTo(x + w * .42, -h * .75, x + w / 2, -h * .3); temple.lineTo(x + w / 2, 0); temple.closePath();
+      oval(temple, x, -h * .94, w * .15, h * .035); temple.rect(x - 1.2, -h - 14, 2.4, 26); poly(temple, x + 1, -h - 14, x + 15, -h - 9, x + 1, -h - 4);
+    }
+    const qutub = add('mid', 'mark2'), qs = add('mid', 'mid', { a: .5 });
+    poly(qutub, 306, 0, 313, -262, 327, -262, 334, 0); onion(qutub, 320, -262, 7, 16); for (const y of [-72, -132, -184, -226]) { qutub.rect(305 + -y * .02, y, 30 + y * .04, 6); qs.rect(308 + -y * .02, y + 6, 24 + y * .04, 2); }
+    /* A Mughal gate on the other side */
+    const gate = add('mid', 'mark2', { rule: 'evenodd' }), tops = add('mid', 'mark2'); gate.rect(-392, -128, 108, 128); arch(gate, -338, 0, 44, 98); tops.rect(-398, -134, 120, 8);
+    for (const x of [-386, -290]) { tops.rect(x - 7, -148, 14, 15); onion(tops, x, -148, 9, 22); } for (let x = -366; x <= -310; x += 14) onion(tops, x, -133, 5, 12);
+    blocks(add, 'mid', r, { from: -GAP.mid / 2, to: GAP.mid / 2, w: 56, low: 20, high: 96, spread: 900, windows: .28, clear: [[-420, 350, 12]] });
+    /* The Taj Mahal */
+    const t = add('mid', 'mark'), s = add('mid', 'shade'), d = add('mid', 'mark2'), d2 = add('mid', 'mid', { a: .75 }), W = TAJ.w;
+    t.rect(-W - 80, -30, W * 2 + 160, 30); s.rect(-W - 80, -9, W * 2 + 160, 9);
+    for (const x of [-W - 58, W + 58]) { poly(t, x - 9, -30, x - 6.5, -236, x + 6.5, -236, x + 9, -30); poly(s, x + 1, -30, x + 1, -236, x + 6.5, -236, x + 9, -30); for (const y of [-96, -162, -232]) t.rect(x - 11, y, 22, 5); t.rect(x - 6, -250, 12, 18); onion(t, x, -250, 9, 22); t.rect(x - .8, -282, 1.6, 12); }
+    poly(t, -W + 34, -30, -W + 34, -164, W - 34, -164, W - 34, -30); poly(s, 44, -30, 44, -164, W - 34, -164, W - 34, -30); t.rect(-46, -186, 92, 156); t.rect(-W + 30, -170, W * 2 - 60, 7);
+    for (const x of [-88, 88]) { t.rect(x - 18, -196, 36, 34); onion(t, x, -194, 21, 48); t.rect(x - .9, -254, 1.8, 14); for (const q of [-9, 9]) arch(d, x + q, -168, 9, 20); }
+    t.rect(-50, -214, 100, 40); onion(t, 0, -212, 58, 132); t.rect(-1.4, TAJ.top, 2.8, 34); oval(t, 0, -346, 4.5);
+    s.moveTo(6, -212); s.lineTo(46.4, -212); s.bezierCurveTo(84, -267, 29, -315, 6, -338); s.bezierCurveTo(30, -290, 34, -250, 6, -212); s.closePath(); s.rect(-50, -216, 100, 5);
+    arch(d, 0, -30, 62, 136); arch(d2, 0, -30, 34, 88);
+    for (const x of [-118, -82, 82, 118]) for (const y of [-34, -98]) arch(d, x, y, 24, 52);
+    /* Riverside steps, trees and small houses */
+    const near = add('near', 'near'), lamp = add('near', 'warm', { a: .9, group: 2 }), lamp2 = add('near', 'win', { a: .8, group: 0 });
+    trees(near, r, -GAP.near / 2, -262, 14, 32); trees(near, r, 262, GAP.near / 2, 14, 32); near.rect(-270, -11, 540, 11);
+    for (let x = -250; x <= 250; x += 25) onion(near, x, -10, 7, 17);
+    for (let q = -1840; q < 1840; q += 120 + r() * 170) { if (Math.abs(q + 30) < 330) continue; const w = 52 + r() * 34, h = 34 + r() * 26; near.rect(q, -h, w, h); near.rect(q - 4, -h - 4, w + 8, 5); if (r() < .5) { near.rect(q + w * .5 - 9, -h - 18, 18, 16); onion(near, q + w * .5, -h - 17, 11, 24); } for (let a = q + 9; a < q + w - 10; a += 15) arch(r() < .55 ? lamp : lamp2, a + 3, -h + 24, 7, 13); }
+    const tr = add('near', 'near'), lf = add('near', 'near'); for (const [x, h, l, z] of [[-300, 128, -10, .85], [-440, 150, 12, .95], [292, 118, 10, .8], [430, 158, -12, 1], [-700, 130, 9, .9], [690, 140, -9, .9]]) palm(tr, lf, x, h, l, z);
+  });
 
   /* ---------- Dubai ---------- */
   const dubai = city(add => {
@@ -196,7 +236,7 @@ const World = (() => {
     blocks(add, 'near', r, { from: -GAP.near / 2, to: GAP.near / 2, w: 74, low: 18, high: 116, spread: 760, windows: .3, space: 26, clear: [[-220, 90, 26]] });
     trees(add('near', 'near'), r, -GAP.near / 2, GAP.near / 2, 9, 19);
   });
-  const SCENES = [dubai, florida, toronto];
+  const SCENES = [india, dubai, florida, toronto];
 
   /* ---------- Rendering ---------- */
   function drawCity(c, v, cam, pal) {
@@ -241,7 +281,7 @@ const World = (() => {
   /* ---------- The live canvas ---------- */
   const cv = document.getElementById('world'), g = cv.getContext('2d', { alpha: false }), buf = document.createElement('canvas'), b = buf.getContext('2d');
   let v = view(2, 2), dpr = 1, cam = HOME, dirty = true, cur = FLAT[phase(HOME)].slice(), pal = paint(cur), flight = null, last = 0, paused = false, weather = 'clear', idle = 0;
-  const sparks = [], flakes = [], shells = []; let show = 0, rocket = null; const listeners = {};
+  const sparks = [], flakes = [], shells = [], kites = []; let show = 0, rocket = null; const listeners = {};
   const emit = (k, a) => (listeners[k] || []).forEach(f => f(a));
 
   function resize() {
@@ -249,30 +289,31 @@ const World = (() => {
     cv.width = buf.width = Math.round(w * dpr); cv.height = buf.height = Math.round(h * dpr); v = view(cv.width, cv.height); dirty = true; if (calm.matches) frame(performance.now(), true);
   }
   function target() {
-    const i = clamp(Math.floor(cam), 0, 2), f = cam - i, a = FLAT[phase(i)]; if (!f || i === 2) return a;
+    const i = clamp(Math.floor(cam), 0, LAST), f = cam - i, a = FLAT[phase(i)]; if (!f || i === LAST) return a;
     const z = FLAT[phase(i + 1)], k = clamp((f - .3) / .4, 0, 1); return a.map((q, j) => mix(q, z[j], k));
   }
   const PLANE = (() => { const p = new Path2D(); p.moveTo(-44, 0); p.quadraticCurveTo(-42, -7, -30, -7); p.lineTo(30, -7); p.quadraticCurveTo(44, -6, 48, 0); p.quadraticCurveTo(44, 5, 30, 5); p.lineTo(-30, 5); p.quadraticCurveTo(-40, 4, -44, 0); p.closePath(); poly(p, -42, -4, -52, -24, -42, -24, -28, -6); poly(p, 6, 0, -16, 26, -7, 26, 18, 0); poly(p, 4, -6, -10, -18, -4, -18, 14, -6); return p; })();
   const FERRY = (() => { const p = new Path2D(); poly(p, -46, -10, 46, -10, 38, 2, -38, 2); p.rect(-34, -20, 68, 11); p.rect(-18, -29, 34, 10); p.rect(4, -38, 6, 10); return p; })();
   const DHOW = (() => { const p = new Path2D(); p.moveTo(-40, -12); p.quadraticCurveTo(0, 2, 44, -18); p.lineTo(30, 3); p.lineTo(-30, 3); p.closePath(); poly(p, -24, -14, 26, -66, 14, -10); p.rect(-2, -52, 2.4, 44); return p; })();
   const YACHT = (() => { const p = new Path2D(); poly(p, -26, -5, 28, -5, 20, 3, -20, 3); poly(p, 2, -8, 2, -62, 24, -8); poly(p, -2, -8, -2, -54, -20, -8); return p; })();
-  const BOATS = [DHOW, YACHT, FERRY];
+  const SHIKARA = (() => { const p = new Path2D(); p.moveTo(-50, -16); p.quadraticCurveTo(-30, 3, 0, 3); p.quadraticCurveTo(30, 3, 50, -16); p.quadraticCurveTo(26, -5, 0, -5); p.quadraticCurveTo(-26, -5, -50, -16); p.closePath(); poly(p, -20, -26, 20, -26, 25, -20, -25, -20); for (const x of [-18, 16]) p.rect(x, -21, 2, 17); return p; })();
+  const BOATS = [SHIKARA, DHOW, YACHT, FERRY];
 
   function frame(now, once) {
     const t = calm.matches ? 4e5 : now, dt = Math.min(50, now - last); last = now;
     if (flight) {
       const k = clamp((now - flight.t0) / flight.ms, 0, 1), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
       cam = mix(flight.from, flight.to, e); dirty = true; flight.k = k;
-      if (k >= 1) { const f = flight; flight = null; cam = f.to; f.done(); emit('arrive', f.to); if (f.to === 1 && !calm.matches) launch(); }
+      if (k >= 1) { const f = flight; flight = null; cam = f.to; f.done(); emit('arrive', f.to); if (f.to === FLORIDA) launch(); if (f.to === 0) flyKites(7); }
     }
     const goal = target(); let gap = 0; for (let i = 0; i < cur.length; i++) { const q = goal[i] - cur[i]; gap = Math.max(gap, Math.abs(q)); cur[i] += once || calm.matches ? q : q * Math.min(1, dt / 160); }
     if (gap > .4) { pal = paint(cur); dirty = true; } else if (gap > .004) { cur = goal.slice(); pal = paint(cur); dirty = true; }
     if (dirty) { b.clearRect(0, 0, buf.width, buf.height); drawCity(b, v, cam, pal); dirty = false; }
 
     drawSky(g, v, pal, t, weather !== 'clear');
-    drawFire(dt); if (rocket) drawRocket(dt);
+    drawFire(dt); if (rocket) drawRocket(dt); if (kites.length) drawKites(dt, now);
     g.drawImage(buf, 0, 0);
-    if (Math.abs(cam - 2) < .4 && (show > 0 || pal.light > .7)) drawShow(now);
+    if (Math.abs(cam - TORONTO) < .4 && (show > 0 || pal.light > .7)) drawShow(now);
     drawWater(g, v, pal, buf, t);
     const at = Math.round(cam), bx = v.cx + ((at - cam) * GAP.near + ((t / 90 + 60) % 900) - 450) * v.s; g.setTransform(v.s, 0, 0, v.s, bx, v.y + (18 + Math.sin(t / 900) * 1.2) * v.s); g.fillStyle = pal.mark; g.globalAlpha = .92; g.fill(BOATS[at]); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
     if (flight && flight.plane) drawPlane();
@@ -289,7 +330,7 @@ const World = (() => {
 
   /* The tower's lights: a slow run upward at night, a fast one when clicked */
   function drawShow(now) {
-    const fast = show > 0, n = 26, ox = v.cx + (2 - cam) * GAP.mid * v.s; g.globalCompositeOperation = 'lighter';
+    const fast = show > 0, n = 26, ox = v.cx + (TORONTO - cam) * GAP.mid * v.s; g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < n; i++) {
       const y = -20 - i * 12, w = ((now / (fast ? 420 : 2600) - i / n) % 1 + 1) % 1, a = w < .35 ? (1 - w / .35) : 0; if (a < .03) continue;
       g.fillStyle = fast ? `hsl(${210 + 70 * Math.sin(now / 500 + i / 5)} 100% 70%)` : '#7fb0ff'; g.globalAlpha = a * (fast ? .95 : .34 * pal.light);
@@ -300,10 +341,22 @@ const World = (() => {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
 
+  /* Paper kites over India */
+  function flyKites(n) { if (calm.matches || Math.round(cam) !== 0) return; for (let i = 0; i < n && kites.length < 24; i++) kites.push({ x: -260 + Math.random() * 520, h: 330 + Math.random() * 210, t: -i * .35, o: Math.random() * 6, s: 11 + Math.random() * 9, c: ['#ffffff', '#cfe0ff', '#ff6b78', '#8fb2ff'][i % 4], life: 11 + Math.random() * 4 }); }
+  function drawKites(dt, now) {
+    for (let i = kites.length; i--;) {
+      const k = kites[i]; k.t += dt / 1000; if (k.t < 0) continue; if (k.t > k.life) { kites.splice(i, 1); continue; }
+      const up = 1 - (1 - Math.min(1, k.t / 3)) ** 3, w = now / 900 + k.o, x = k.x + Math.sin(w) * 26 + up * 40, y = -40 - k.h * up + Math.sin(w * 1.7) * 12, s = k.s;
+      g.save(); g.setTransform(v.s, 0, 0, v.s, v.cx - cam * GAP.mid * v.s, v.y); g.globalAlpha = Math.min(1, k.t * 2, (k.life - k.t) / 1.5);
+      g.strokeStyle = '#ffffff70'; g.lineWidth = .9; g.beginPath(); g.moveTo(k.x * .8, -20); g.quadraticCurveTo(k.x, y * .4, x, y); g.stroke();
+      g.translate(x, y); g.rotate(.35 + Math.sin(w * 1.3) * .22); g.fillStyle = k.c; poly2(0, -s * 1.2, s, 0, 0, s * 1.2, -s, 0); g.fillStyle = '#0a238433'; poly2(0, -s * 1.2, s, 0, 0, s * 1.2); g.fillStyle = k.c; poly2(0, s * 1.1, s * .35, s * 1.65, -s * .35, s * 1.65); g.restore();
+    }
+  }
+
   /* A rocket over Florida */
-  function launch() { if (Math.round(cam) === 1 && !calm.matches) rocket = { t: 0 }; }
+  function launch() { if (Math.round(cam) === FLORIDA && !calm.matches) rocket = { t: 0 }; }
   function drawRocket(dt) {
-    rocket.t += dt / 1000; const T = rocket.t, k = Math.min(1, T / 5.2), at = q => [182 + 210 * q ** 2.6, -40 - 780 * q ** 1.7], ox = v.cx + (1 - cam) * GAP.far * v.s; if (T > 9) { rocket = null; return; }
+    rocket.t += dt / 1000; const T = rocket.t, k = Math.min(1, T / 5.2), at = q => [182 + 210 * q ** 2.6, -40 - 780 * q ** 1.7], ox = v.cx + (FLORIDA - cam) * GAP.far * v.s; if (T > 9) { rocket = null; return; }
     g.save(); g.setTransform(v.s, 0, 0, v.s, ox, v.y); g.lineCap = 'round'; const fade = T > 6 ? 1 - (T - 6) / 3 : 1;
     for (let i = 0; i < 40; i++) { const a = k * i / 40, z = k * (i + 1) / 40, p = at(a), q = at(z); g.strokeStyle = '#fff'; g.globalAlpha = fade * (.12 + .7 * (i / 40) ** 2); g.lineWidth = 3 + (1 - i / 40) * 13; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); }
     if (k < 1) { const p = at(k), q = at(Math.max(0, k - .01)); g.translate(...p); g.rotate(Math.atan2(p[1] - q[1], p[0] - q[0]) + Math.PI / 2); g.globalAlpha = 1; g.fillStyle = '#ffe9b0'; poly2(-3, 14, 3, 14, 0, 34 + Math.random() * 10); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-4, 14); g.lineTo(-4, -10); g.quadraticCurveTo(-3, -20, 0, -24); g.quadraticCurveTo(3, -20, 4, -10); g.lineTo(4, 14); g.closePath(); g.fill(); }
@@ -327,7 +380,7 @@ const World = (() => {
 
   function loop(now) {
     requestAnimationFrame(loop); if (paused || document.hidden) { last = now; return; }
-    const busy = flight || sparks.length || shells.length || rocket || show > 0, rain = weather === 'rain' || weather === 'snow';
+    const busy = flight || kites.length || sparks.length || shells.length || rocket || show > 0, rain = weather === 'rain' || weather === 'snow';
     if (calm.matches && !dirty && !busy && now - idle < 3e4) return;
     if (now - last < (busy ? 0 : rain ? 28 : 46)) return; idle = now; frame(now);
   }
@@ -338,7 +391,7 @@ const World = (() => {
     get at() { return flight ? flight.to : Math.round(cam); }, get flying() { return !!flight; },
     on(k, f) { (listeners[k] = listeners[k] || []).push(f); },
     fly(i, ms) {
-      i = clamp(i, 0, 2); if (i === api.at && !flight) return Promise.resolve();
+      i = clamp(i, 0, LAST); if (i === api.at && !flight) return Promise.resolve();
       if (flight) flight.done();
       return new Promise(done => {
         if (calm.matches) { cam = i; dirty = true; emit('leave', i); frame(performance.now(), true); emit('arrive', i); return done(); }
@@ -349,9 +402,9 @@ const World = (() => {
     plane() { if (!flight) return null; const p = planeAt(); return { x: p.x / dpr, y: p.y / dpr }; },
     phase, setTime(m) { timeMode = PAL[m] ? m : 'auto'; dirty = true; if (calm.matches) frame(performance.now(), true); },
     setWeather(w) { weather = w; dirty = true; }, get weather() { return weather; },
-    fireworks, launch, lights() { show = 5200; },
+    fireworks, launch, kites: () => flyKites(9), lights() { show = 5200; },
     /* What did a click on the wallpaper land on? */
-    hit(x, y) { if (flight) return 'sky'; const q = (x * dpr - v.cx) / v.s, z = (y * dpr - v.y) / v.s, i = Math.round(cam); if (z > 0) return 'water'; if (i === 2 && Math.abs(q) < 34 && z > TOWER.top) return 'tower'; if (i === 1 && Math.hypot(q - WHEEL.x, z - WHEEL.y) < WHEEL.r + 20) return 'wheel'; if (i === 0 && Math.abs(q) < 50 && z > -512) return 'burj'; return 'sky'; },
+    hit(x, y) { if (flight) return 'sky'; const q = (x * dpr - v.cx) / v.s, z = (y * dpr - v.y) / v.s, i = Math.round(cam); if (z > 0) return 'water'; if (i === TORONTO && Math.abs(q) < 34 && z > TOWER.top) return 'tower'; if (i === FLORIDA && Math.hypot(q - WHEEL.x, z - WHEEL.y) < WHEEL.r + 20) return 'wheel'; if (i === DUBAI && Math.abs(q) < 50 && z > -512) return 'burj'; if (i === 0 && (Math.abs(q) < TAJ.w - 30 && z > -190 || Math.abs(q) < 66 && z > TAJ.top)) return 'taj'; return 'sky'; },
     localTime(i) { return new Date().toLocaleTimeString([], { timeZone: CITIES[i].zone, hour: 'numeric', minute: '2-digit' }); },
     thumb(canvas, i, time) { const w = canvas.width, h = canvas.height, c = canvas.getContext('2d'), q = { ...view(w, h), cx: w / 2 }, P = paint(FLAT[time || phase(i)]), k = document.createElement('canvas'); k.width = w; k.height = h; drawCity(k.getContext('2d'), q, i, P); drawSky(c, q, P, 2e5); c.drawImage(k, 0, 0); drawWater(c, q, P, k, 0); },
     pause(p) { paused = p; }, resize, centre(f) { if (f !== centre) { centre = f; resize(); } },

@@ -21,16 +21,15 @@
   $('#search-button').innerHTML = ICON.search;
 
   /* ---------- Settings, remembered on this device ---------- */
-  const DEFAULTS = { time: 'auto', weather: 'live', look: 'light', cam: 'on', sound: 'off' };
-  let set = { ...DEFAULTS }; try { set = { ...set, ...JSON.parse(localStorage.getItem('jai-settings') || '{}') }; } catch (e) {}
-  set.sound = 'off'; /* browsers only allow sound after a click, so it always starts off */
+  const DEFAULTS = { time: 'auto', weather: 'live', look: 'light', cam: 'on', sound: 'on' };
+  let set = { ...DEFAULTS }; try { set = { ...set, ...JSON.parse(localStorage.getItem('jai-settings-2') || '{}') }; } catch (e) {}
   const OPTIONS = { time: { auto: 'Live', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' }, weather: { live: 'Live', clear: 'Clear', cloud: 'Cloudy', rain: 'Rain', snow: 'Snow' }, look: { light: 'Light', dark: 'Dark' }, cam: { on: 'On', off: 'Off' }, sound: { on: 'On', off: 'Off' } };
   function apply(k) {
     if (k === 'time') { World.setTime(set.time); thumbs(); } if (k === 'weather') showWeather(); if (k === 'look') root.classList.toggle('dark', set.look === 'dark'); if (k === 'cam') Facecam.show(set.cam === 'on');
     if (k === 'sound') { Sound.set(set.sound === 'on'); $('#sound-button').innerHTML = ICON['sound' + +(set.sound === 'on')]; $('#sound-button').setAttribute('aria-pressed', set.sound === 'on'); }
     for (const b of $$(`[data-set=${k}] .chip`)) b.setAttribute('aria-pressed', b.dataset.v === set[k]);
   }
-  function change(k, v) { set[k] = v; try { localStorage.setItem('jai-settings', JSON.stringify(set)); } catch (e) {} apply(k); if (k === 'sound' && v === 'on') Sound.play('on'); }
+  function change(k, v) { set[k] = v; try { localStorage.setItem('jai-settings-2', JSON.stringify(set)); } catch (e) {} apply(k); if (k === 'sound' && v === 'on') Sound.play('on'); }
   for (const k in OPTIONS) { const f = $(`[data-set=${k}]`); for (const v in OPTIONS[k]) f.insertAdjacentHTML('beforeend', `<button class="chip" data-v="${v}">${OPTIONS[k][v]}</button>`); f.onclick = e => { const b = e.target.closest('.chip'); if (b) change(k, b.dataset.v); }; }
   CITY.forEach((c, i) => $('.cities').insertAdjacentHTML('beforeend', `<button data-city="${i}"><canvas width="300" height="188"></canvas>${c.name}</button>`));
   $('.cities').onclick = e => { const b = e.target.closest('button'); if (b) World.fly(+b.dataset.city); };
@@ -39,7 +38,7 @@
   $('#sound-button').onclick = () => change('sound', set.sound === 'on' ? 'off' : 'on');
 
   /* ---------- Real weather and time ---------- */
-  const sky = [null, null, null];
+  const sky = CITY.map(() => null);
   const kind = c => c >= 71 && c <= 77 || c === 85 || c === 86 ? 'snow' : c >= 51 ? 'rain' : c >= 2 ? 'cloud' : 'clear';
   function showWeather() { const w = sky[World.at]; World.setWeather(set.weather === 'live' ? (w ? w.kind : 'clear') : set.weather); clock(); }
   function clock() { const i = World.at, w = sky[i]; $('#where').textContent = `${CITY[i].name} ${World.localTime(i)}${w ? `, ${w.t}°C` : ''}`; }
@@ -47,7 +46,7 @@
   setInterval(clock, 15000);
 
   /* ---------- Travelling ---------- */
-  const h1 = $('#hi h1'), hp = $('#hi p'), HELLO = [h1.textContent, hp.textContent], PLACES = [['Dubai', 'Creative director for an esports team, from 2020 to 2022.'], ['Florida', 'A game development degree, a few games, then a job at Walt Disney World.'], HELLO];
+  const h1 = $('#hi h1'), hp = $('#hi p'), HELLO = [h1.textContent, hp.textContent], PLACES = [['India', 'Where I\'m from.'], ['Dubai', 'Creative director for an esports team, from 2020 to 2022.'], ['Florida', 'A game development degree, a few games, then a job at Walt Disney World.'], HELLO];
   function words(t, p) { for (const [e, v] of [[h1, t], [hp, p]]) if (e.textContent !== v) { e.textContent = v; e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); } }
   let intro = false;
   World.on('leave', i => { Sound.play('fly'); if (!intro) words(...PLACES[i]); mapFly(i); stop(i); clock(); });
@@ -55,7 +54,7 @@
 
   const tabs = document.createElement('div'); tabs.id = 'tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Stops'); $('#stops').before(tabs);
   CITY.forEach((c, i) => tabs.insertAdjacentHTML('beforeend', `<button role="tab" data-stop="${i}" aria-controls="stop-${c.id}">${c.name}</button>`));
-  const plane = $('#map-plane'), legs = [$('#leg-0'), $('#leg-1')]; let hop = 0;
+  const plane = $('#map-plane'), legs = $$('.route'); let hop = 0;
   function mapFly(to) {
     const from = +($('.pin.on') || { dataset: { stop: H } }).dataset.stop; cancelAnimationFrame(hop); if (calm.matches || from === to || !Windows.isOpen('journey')) return;
     const d = Math.sign(to - from), run = []; for (let i = from; i !== to; i += d) run.push(d > 0 ? [legs[i], false] : [legs[i - 1], true]); const total = 1500 + Math.abs(to - from) * 700, t0 = performance.now(); plane.style.visibility = 'visible';
@@ -64,7 +63,7 @@
   function stop(i) { $$('.stop').forEach(s => s.classList.toggle('show', +s.dataset.stop === i)); $$('.pin').forEach(s => s.classList.toggle('on', +s.dataset.stop === i)); $$('button', tabs).forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); Windows.link('journey', i === H ? 'journey' : 'stop-' + CITY[i].id); $('#journey .body').scrollTop = 0; }
   const go = i => { endIntro(); World.fly(i); };
   tabs.onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.stop); }; $('#map').onclick = e => { const p = e.target.closest('.pin'); if (p) go(+p.dataset.stop); };
-  tabs.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const i = clamp(World.at + d, 0, 2); go(i); tabs.children[i].focus(); } };
+  tabs.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const i = clamp(World.at + d, 0, CITY.length - 1); go(i); tabs.children[i].focus(); } };
   Windows.on('journey', 'close', () => { if (World.at !== H) World.fly(H); });
   stop(H);
 
@@ -118,7 +117,7 @@
   const tour = async () => { intro = true; await World.fly(0, 1400); await scene(); };
   const ACT = {
     search: ['Search', () => search(true), '/'], settings: ['Wallpaper and settings', () => Windows.open('settings')], tidy: ['Tidy windows', () => Windows.tidy()], clear: ['Show the desktop', () => Windows.clear()],
-    tour: ['Fly the whole journey', () => { Windows.clear(); tour(); }], next: ['Fly to the next city', () => World.fly((World.at + 1) % 3)], saver: ['Screensaver', () => saver(true)], simple: ['Simple page', simple],
+    tour: ['Fly the whole journey', () => { Windows.clear(); tour(); }], next: ['Fly to the next city', () => World.fly((World.at + 1) % CITY.length)], saver: ['Screensaver', () => saver(true)], simple: ['Simple page', simple],
     snow: ['Let it snow', () => change('weather', set.weather === 'snow' ? 'live' : 'snow')], fire: ['Set off fireworks', () => World.fireworks(9)], look: ['Light or dark windows', () => change('look', set.look === 'dark' ? 'light' : 'dark')], cam: ['Facecam on or off', () => change('cam', set.cam === 'on' ? 'off' : 'on')], sound: ['Sound on or off', () => $('#sound-button').click()],
     left: ['Snap this window left', () => Windows.snapTo('left')], right: ['Snap this window right', () => Windows.snapTo('right')], max: ['Maximize this window', () => Windows.front && Windows.maximise(Windows.front)],
   };
@@ -135,8 +134,8 @@
   $('#desk').addEventListener('contextmenu', e => { if (!bare(e)) return; e.preventDefault(); showMenu(['settings', 'next', 'snow', 'fire', '', 'tidy', 'clear'], e.clientX, e.clientY, null); });
 
   /* ---------- The wallpaper answers clicks too ---------- */
-  $('#desk').addEventListener('click', e => { if (!bare(e) || !menu.hidden) return; const k = World.hit(e.clientX, e.clientY); if (k === 'tower') { World.lights(); Sound.play('on'); Facecam.say('Told you.'); } if (k === 'wheel') { World.launch(); Facecam.say('We have liftoff.'); } if (k === 'burj') { World.fireworks(6); Facecam.say('They do this every New Year.'); } });
-  $('#desk').addEventListener('pointermove', e => { $('#desk').style.cursor = bare(e) && ['tower', 'wheel', 'burj'].includes(World.hit(e.clientX, e.clientY)) ? 'pointer' : ''; });
+  $('#desk').addEventListener('click', e => { if (!bare(e) || !menu.hidden) return; const k = World.hit(e.clientX, e.clientY); if (k === 'tower') { World.lights(); Sound.play('on'); Facecam.say('Told you.'); } if (k === 'taj') { World.kites(); Facecam.say('Kite season.'); } if (k === 'wheel') { World.launch(); Facecam.say('We have liftoff.'); } if (k === 'burj') { World.fireworks(6); Facecam.say('They do this every New Year.'); } });
+  $('#desk').addEventListener('pointermove', e => { $('#desk').style.cursor = bare(e) && ['tower', 'wheel', 'burj', 'taj'].includes(World.hit(e.clientX, e.clientY)) ? 'pointer' : ''; });
 
   /* ---------- Search ---------- */
   const box = $('#search'), q = $('#q'), hits = $('#hits'); let list = [], sel = 0, before = null;
@@ -161,10 +160,10 @@
   const print = (t, c) => { const d = document.createElement('div'); if (c) d.className = c; d.textContent = t; log.append(d); }, cities = CITY.map(c => c.id);
   const OPEN = { ...Object.fromEntries(Object.keys(Windows.names).filter(k => k !== 'trailer').map(k => [k, k])), unboxedos: 'play', brickbreaker: 'bricks' };
   const CMD = {
-    help: () => 'ls               what is on this computer\nopen <name>      open an app\nfly <city>       dubai, florida or toronto\nplay             open UnboxedOS\nwhoami           who is this\ntime <name>      live, dawn, day, dusk or night\nweather <name>   live, clear, cloud, rain or snow\nfireworks        go on\nclear            wipe the screen\n\nThere are a few more. They are not on this list.',
+    help: () => 'ls               what is on this computer\nopen <name>      open an app\nfly <place>      india, dubai, florida or toronto\nplay             open UnboxedOS\nwhoami           who is this\ntime <name>      live, dawn, day, dusk or night\nweather <name>   live, clear, cloud, rain or snow\nfireworks        go on\nclear            wipe the screen\n\nThere are a few more. They are not on this list.',
     ls: () => Object.keys(OPEN).join('  '), whoami: () => 'You are a visitor. The person you want is Jai Bhatia, who goes by Chosen, makes games and studies AI in Toronto.',
     open: a => { const k = OPEN[a.toLowerCase().replace(/\s/g, '')]; if (!k) return `There is no app called "${a}". Type ls to see them.`; Windows.open(k); return `Opening ${Windows.names[k]}.`; }, play: () => CMD.open('unboxedos'),
-    fly: a => { const i = cities.indexOf(a.toLowerCase()); if (i < 0) return 'Fly where? dubai, florida or toronto.'; if (i === World.at) return `You are already in ${CITY[i].name}. It is ${World.localTime(i)}.`; World.fly(i); return `Boarding for ${CITY[i].name}. Local time there is ${World.localTime(i)}.`; },
+    fly: a => { const i = cities.indexOf(a.toLowerCase()); if (i < 0) return 'Fly where? india, dubai, florida or toronto.'; if (i === World.at) return `You are already in ${CITY[i].name}. It is ${World.localTime(i)}.`; World.fly(i); return `Boarding for ${CITY[i].name}. Local time there is ${World.localTime(i)}.`; },
     time: a => { const k = a === 'live' ? 'auto' : a; if (!OPTIONS.time[k]) return `It is ${World.localTime(World.at)} in ${CITY[World.at].name}. Try: time dusk`; change('time', k); return 'Done.'; }, weather: a => { if (!OPTIONS.weather[a]) { const w = sky[World.at]; return w ? `${w.t}°C and ${w.kind} in ${CITY[World.at].name}.` : 'Try: weather snow'; } change('weather', a); return 'Done.'; }, snow: () => CMD.weather('snow'), dark: () => { change('look', 'dark'); return 'Lights off.'; }, light: () => { change('look', 'light'); return 'Lights on.'; },
     fireworks: () => { World.fireworks(12); return 'Fire in the hole.'; }, clear: () => { log.innerHTML = ''; return ''; }, exit: () => { Windows.close('terminal'); return ''; }, echo: a => a, date: () => new Date().toString(), pwd: () => '/home/visitor', cd: () => 'You are fine where you are.',
     sudo: a => a.includes('sandwich') ? 'Okay.' : 'Nice try. This incident has been reported to the dog.', unbox: () => ['A broken toaster. Worth $4.', 'Forty identical left shoes.', 'A gaming PC with no GPU. Someone knew.', 'A strange finger with a black nail. Put it back.', 'Spare keycaps. Tomorrow is paid for.', 'Another, smaller box.'][Math.random() * 6 | 0], rm: () => 'No.', vim: () => 'You would never get out.', dog: () => '  / \\__\n (    @\\___\n /         O\n/   (_____/\n/_____/   U\n\nAsleep, as usual.', force: () => 'It is with you.', jai: () => 'That is me.', chosen: () => 'That is also me.', hello: () => 'Hey.', hi: () => 'Hey.',
@@ -176,7 +175,7 @@
 
   /* ---------- Screensaver: the whole trip, over and over ---------- */
   let saving = false, still = performance.now(), sx = 0, sy = 0;
-  async function saver(on) { if (on === saving) return; saving = on; $('#saver').hidden = !on; body.classList.toggle('saving', on); if (!on) { World.fly(H); return; } if (calm.matches) return; let i = World.at, d = -1; while (saving) { await new Promise(r => setTimeout(r, 5200)); if (!saving) return; if (i + d < 0 || i + d > 2) d *= -1; i += d; await World.fly(i, 5200); } }
+  async function saver(on) { if (on === saving) return; saving = on; $('#saver').hidden = !on; body.classList.toggle('saving', on); if (!on) { World.fly(H); return; } if (calm.matches) return; let i = World.at, d = -1; while (saving) { await new Promise(r => setTimeout(r, 5200)); if (!saving) return; if (i + d < 0 || i + d > H) d *= -1; i += d; await World.fly(i, 5200); } }
   for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, v => { if (e === 'pointermove' && Math.hypot(v.clientX - sx, v.clientY - sy) < 4) return; sx = v.clientX || sx; sy = v.clientY || sy; still = performance.now(); if (saving && performance.now() - woke > 700) saver(false); }, { passive: true });
   let woke = 0; const start = ACT.saver[1]; ACT.saver[1] = () => { woke = performance.now(); start(); };
   setInterval(() => { if (!saving && !document.hidden && performance.now() - still > 180000 && !['play', 'trailer', 'bricks'].some(Windows.isOpen) && document.activeElement.tagName !== 'IFRAME') ACT.saver[1](); }, 5000);
@@ -193,10 +192,10 @@
   function layout() { const one = innerWidth > 820 && innerWidth < 1360, free = one ? innerWidth - 480 : innerWidth, c = free / 2; root.style.setProperty('--cx', c + 'px'); root.style.setProperty('--free', (one ? free - 40 : innerWidth > 820 ? innerWidth - 2 * 440 : innerWidth * .92) + 'px'); World.centre(c / innerWidth); }
   addEventListener('resize', layout); layout();
 
-  /* ---------- The opening: Dubai, Florida, Toronto, home ---------- */
-  const STORY = ['I started out as the creative director of an esports team in Dubai.', 'I learned to make games in Florida.', HELLO[1]]; let skip = null;
+  /* ---------- The opening: India, Dubai, Florida, Toronto, home ---------- */
+  const STORY = ['I\'m from India.', 'I was the creative director of an esports team in Dubai.', 'I learned to make games in Florida.', HELLO[1]]; let skip = null;
   const wait = ms => new Promise(r => { const t = setTimeout(r, ms); skip = () => { clearTimeout(t); r(); }; });
-  async function scene() { words(HELLO[0], STORY[0]); await wait(1500); if (!intro) return; words(HELLO[0], STORY[1]); await World.fly(1, 1900); if (!intro) return; await wait(650); if (!intro) return; words(HELLO[0], STORY[2]); await World.fly(2, 1900); intro = false; }
+  async function scene() { words(HELLO[0], STORY[0]); await wait(1200); for (let i = 1; i <= H; i++) { if (!intro) return; words(HELLO[0], STORY[i]); await World.fly(i, 1700); if (!intro) return; if (i < H) await wait(550); } intro = false; }
   function endIntro() { if (!intro) return; intro = false; if (skip) skip(); words(...HELLO); if (World.at !== H || World.flying) World.fly(H, 900); }
   function settle() { if (small()) return; if (innerWidth >= 1360) Windows.open('journey', { silent: true }); Windows.open('games', { silent: true }); }
 
@@ -207,5 +206,5 @@
   else if (seen || calm.matches) settle();
   else { intro = true; World.jump(0); clock(); scene().then(() => setTimeout(() => { if (!Windows.front) settle(); }, 250)); for (const e of ['pointerdown', 'keydown']) addEventListener(e, endIntro, { once: true }); }
   /* New Year's Eve gets fireworks over Toronto. */
-  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto', month: '2-digit', day: '2-digit' }); if (day === '12-31' || day === '01-01') setTimeout(() => World.at === H && World.fireworks(7), linked || seen ? 1200 : 7600);
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto', month: '2-digit', day: '2-digit' }); if (day === '12-31' || day === '01-01') setTimeout(() => World.at === H && World.fireworks(7), linked || seen ? 1200 : 8600);
 })();
