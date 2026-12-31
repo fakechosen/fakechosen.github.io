@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .go:hover { background: #0f46dc; } .go.alt { background: var(--tint); color: var(--blue-ink); } .go.alt:hover { background: var(--tint-2); }
 h3 { font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
 dl div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); } dt { color: var(--soft); }
-canvas.me { width: 100%; image-rendering: pixelated; }
+canvas.me { width: 100%; }
 
 /* ---------- The simple version: a normal page ---------- */
 html:not(.os) #world, html:not(.os) #bar, html:not(.os) #cam, html:not(.os) #dock, html:not(.os) .extra, html:not(.os) #snap, html:not(.os) #menu, html:not(.os) #search, html:not(.os) #map-plane { display: none; }
@@ -82,7 +82,7 @@ html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .
 
 /* ---------- Facecam ---------- */
 #cam { position: fixed; z-index: 7; left: 18px; bottom: 18px; width: 208px; } #cam[hidden], .has-max #cam { display: none; }
-#cam-face { position: relative; display: block; width: 100%; aspect-ratio: 16/11.5; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 82% 12%, #5f95ff 0, #5f95ff00 52%), linear-gradient(#ffffff 0 0) 50% 9%/44% 3px no-repeat, linear-gradient(#1a3fb5, #0a1c6c); box-shadow: 0 0 0 3px #fff, 0 16px 40px #030f4a80; touch-action: none; }
+#cam-face { position: relative; display: block; width: 100%; aspect-ratio: 16/11.5; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 82% 12%, #5f95ff 0, #5f95ff00 52%), linear-gradient(#1a3fb5, #0a1c6c); box-shadow: 0 0 0 3px #fff, 0 16px 40px #030f4a80; touch-action: none; }
 #cam-face canvas { position: absolute; left: 50%; bottom: -7%; width: 78%; translate: -50% 0; } #cam-face span { position: absolute; left: 9px; bottom: 9px; display: flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 7px; background: #061652cc; color: #fff; font-size: 14px; font-weight: 500; } #cam-face span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ff5a6e; }
 #cam.asleep #cam-face span::before { background: #8ea2d8; }
 #talk { position: absolute; left: 0; bottom: calc(100% + 16px); width: max-content; max-width: 290px; padding: 10px 15px; border-radius: 14px; background: #fff; color: #0d1428; font-weight: 500; line-height: 1.4; box-shadow: 0 10px 30px #04124a66; visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity .16s, translate .16s, visibility .16s; }
@@ -113,7 +113,7 @@ html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .
 /* ---------- Journey ---------- */
 .os #map { display: block; background: #e6eefe; } .os.dark #map { background: #0f1c4d; } .os.dark .land { fill: #26428e; } .os .land { fill: #bdd0fa; }
 .os .pin { cursor: pointer; } .os .pin.on .halo { opacity: .28; animation: ring 2s ease-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes ring { from { scale: .6; opacity: .5; } to { scale: 1.9; opacity: 0; } } #map-plane { fill: var(--ink); visibility: hidden; }
-#tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 12px 14px 0; padding: 4px; border-radius: 12px; background: var(--pane); } #tabs button { min-height: 38px; border-radius: 9px; font-weight: 600; color: var(--soft); } #tabs button:hover { color: var(--ink); } #tabs [aria-selected=true] { background: var(--blue); color: #fff; }
+#tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 14px 0; padding: 4px; border-radius: 12px; background: var(--pane); } #tabs button { min-height: 38px; border-radius: 9px; font-weight: 600; color: var(--soft); } #tabs button:hover { color: var(--ink); } #tabs [aria-selected=true] { background: var(--blue); color: #fff; }
 .os .stop { display: none; padding: 6px 20px 16px; } .os .stop.show { display: block; } .os .stop h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .os .stop li { padding: 12px 0; } .os .stop li + li { border-top: 1px solid var(--line); } .stop b { display: block; font-weight: 600; line-height: 1.35; } .os .stop time { display: block; color: var(--soft); font-size: 15px; } .os .stop li p { margin-top: 4px; }
 
@@ -127,7 +127,7 @@ html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .
 .blocked { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #fff; background: #061244 center/cover; } .blocked::before { content: ""; position: absolute; inset: 0; background: #061244c7; } .blocked > * { position: relative; }
 .os #bricks .body { display: grid; place-items: center; background: #071340; overflow: hidden; } #brick-canvas { max-width: 100%; max-height: 100%; aspect-ratio: 4/3; width: 100%; object-fit: contain; touch-action: none; outline: 0; cursor: none; }
 .os #terminal .body { padding: 14px 16px; background: #071340; color: #dbe6ff; font: 400 14.5px/1.55 'Geist Mono', ui-monospace, monospace; scrollbar-color: #2a448f transparent; } #log { white-space: pre-wrap; overflow-wrap: anywhere; } #log .you { color: #8fb4ff; } #log a, #log button { color: #8fb4ff; text-decoration: underline; } #prompt { display: flex; gap: 9px; } #prompt label { color: #8fb4ff; } #cmd { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #fff; font: inherit; outline: 0; caret-color: #8fb4ff; }
-.os #settings .body { padding: 16px 20px 20px; } #settings fieldset { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } #settings fieldset + fieldset { margin-top: 14px; } #settings legend { float: left; width: 84px; font-weight: 600; } #settings .cities legend { width: 100%; margin-bottom: 8px; } #settings .cities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } #settings .cities legend { grid-column: 1/-1; }
+.os #settings .body { padding: 16px 20px 20px; } #settings fieldset { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } #settings fieldset + fieldset { margin-top: 14px; } #settings legend { float: left; width: 84px; font-weight: 600; } #settings .cities legend { width: 100%; margin-bottom: 8px; } #settings .cities { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } #settings .cities legend { grid-column: 1/-1; }
 #settings .cities button canvas { width: 100%; border-radius: 10px; outline: 3px solid transparent; margin-bottom: 4px; } #settings .cities [aria-pressed=true] canvas { outline-color: var(--blue); } #settings .cities button { font-weight: 500; font-size: 15px; }
 .chip { min-height: 36px; padding: 0 13px; border-radius: 9px; background: var(--pane); font-weight: 500; } .chip:hover { background: var(--tint); } .chip[aria-pressed=true] { background: var(--blue); color: #fff; } .credits { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
 
