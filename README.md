@@ -14,7 +14,7 @@ My website: a desktop you can poke around in. Plain HTML, CSS and JavaScript, no
 | The cities and their light | `js/world.js` |
 | Brick Breaker levels | `LEVELS` in `js/bricks.js`, one letter per brick |
 
-**Add a game:** copy one `<article class="game">` block in `index.html`, change the `id`, the text and the pictures. It shows up in the Games window and in search on its own.
+**Add a project:** copy one `<article class="game">` block in `index.html`, change the `id`, the text, the Game or App label and the pictures. It shows up in the Projects window and in search on its own.
 
 **UnboxedOS window:** it uses itch.io's own embed. If a new build gets a new number on itch.io, update `data-src` on `#play` in `index.html`.
 

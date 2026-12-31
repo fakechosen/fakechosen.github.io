@@ -41,11 +41,12 @@
     <p>Now I'm in Toronto, studying AI and making games. Online I go by Chosen.</p>
   </div>
 
-  <!-- ======================= GAMES =======================
-       To add a game, copy one <article> and change what's inside.
+  <!-- ======================= PROJECTS =====================
+       To add a project, copy one <article> and change what's inside.
+       The label next to its name says Game or App.
        Pictures go in the media folder. The first one is the cover. -->
-  <section class="win" id="games" data-name="Games and apps" aria-labelledby="games-title">
-    <h2 id="games-title">Games and apps</h2>
+  <section class="win" id="games" data-name="Projects" aria-labelledby="games-title">
+    <h2 id="games-title">Projects</h2>
     <div class="body">
 
       <article class="game" id="game-unboxedos" data-short="Unboxed&#8203;OS">
@@ -57,7 +58,7 @@
           <img src="media/unboxed-legendary.webp" width="1400" height="795" alt="The catalogue of legendary items" loading="lazy">
         </div>
         <div class="info">
-          <h3>UnboxedOS</h3>
+          <div class="head"><h3>UnboxedOS</h3><span class="kind">Game</span></div>
           <p>One box can change everything. UnboxedOS is a storage-trading game with the feel of a retro OS. Buy mystery units, open the boxes, then photograph what you find and sell it to buyers who don't always play fair.</p>
           <p class="acts"><a class="go" data-open="play" href="https://chosendev.itch.io/unboxedos">Play it here</a> <a class="go alt" href="https://chosendev.itch.io/unboxedos">Open on itch.io</a></p>
           <dl>
@@ -76,7 +77,7 @@
           <img src="media/unsaid-stamps.webp" width="1280" height="720" alt="The sixteen stamps to choose from, and Pip ringing the bell at a blue front door" loading="lazy">
         </div>
         <div class="info">
-          <h3>Unsaid</h3>
+          <div class="head"><h3>Unsaid</h3><span class="kind">App</span></div>
           <p>Love letters, the old-school way. Write one, pick a stamp and hand it to Pip, a pigeon who takes the job very seriously. The farther away your person is, the longer Pip flies, and nobody reads a word until Pip lands.</p>
           <p class="acts"><a class="go" href="https://unsaid.chosen-devs.workers.dev">Write a letter</a></p>
           <dl>
@@ -94,7 +95,7 @@
           <img src="media/blaze-split.webp" width="1280" height="720" alt="Four players racing in split screen" loading="lazy">
         </div>
         <div class="info">
-          <h3>BlazeRunners</h3>
+          <div class="head"><h3>BlazeRunners</h3><span class="kind">Game</span></div>
           <p>Race to the finish line, or take out whoever is in front of you. Grab a crate, get a weapon, and settle it in split screen with up to four players.</p>
           <p class="acts"><a class="go" data-trailer="9HM7d_5WPjA" href="https://www.youtube.com/watch?v=9HM7d_5WPjA">Watch the trailer</a> <a class="go alt" href="https://pixelpulsestudios.itch.io/blazerunners">Get it on itch.io</a></p>
           <dl>
@@ -113,7 +114,7 @@
           <img src="media/thegame-boss.webp" width="1280" height="720" alt="The robot boss swinging a giant arm" loading="lazy">
         </div>
         <div class="info">
-          <h3>The Game</h3>
+          <div class="head"><h3>The Game</h3><span class="kind">Game</span></div>
           <p>Yes, that is the name. A first-person shooter built on parkour. Keep moving, shoot the robots, and get ready for the boss.</p>
           <p class="acts"><a class="go" data-trailer="_lJCaLsY-bM" href="https://www.youtube.com/watch?v=_lJCaLsY-bM">Watch the trailer</a></p>
           <dl>
@@ -130,7 +131,7 @@
           <img src="media/brick-console.webp" width="1280" height="720" alt="The original version running in a black Windows console" loading="lazy">
         </div>
         <div class="info">
-          <h3>Brick Breaker</h3>
+          <div class="head"><h3>Brick Breaker</h3><span class="kind">Game</span></div>
           <p>I wrote the original in C++, inside a console window. This is a new version for the browser, where the bricks are India, Dubai, Florida and Toronto.</p>
           <p class="acts"><a class="go" data-open="bricks" href="https://www.youtube.com/watch?v=WyK7KGlcCyw">Play it here</a> <a class="go alt" data-trailer="WyK7KGlcCyw" href="https://www.youtube.com/watch?v=WyK7KGlcCyw">See the original</a></p>
           <dl>
@@ -144,7 +145,7 @@
           <img src="media/chat-server.webp" width="1280" height="720" alt="Several chat windows connected to one server running in a console" loading="lazy">
         </div>
         <div class="info">
-          <h3>Chat server</h3>
+          <div class="head"><h3>Chat server</h3><span class="kind">App</span></div>
           <p>Not a game, but good practice for online ones. A server in C++ that keeps many people in one conversation, with no message lost and none out of order.</p>
           <p class="acts"><a class="go" data-trailer="IHAMAOqEL_Y" href="https://www.youtube.com/watch?v=IHAMAOqEL_Y">Watch the demo</a> <a class="go alt" href="https://github.com/fakechosen/ChatServer">Read the code</a></p>
           <dl>
@@ -172,7 +173,7 @@
         <g class="pin" data-stop="3"><circle class="halo" cx="65.9" cy="51.1" r="9"/><circle cx="65.9" cy="51.1" r="4.5"/><text x="77.9" y="48.1" text-anchor="start">Toronto</text></g>
         <path id="map-plane" d="M9 0 1.500 2.200-3 8.500h-2.200L-3 2l-4 .4L-9 5h-1.500L-9 0l-1.500-5H-9l2 2.600 4 .4-2.200-6.500H-3L1.500-2.200z"/>
       </svg>
-      <!-- Career and academics only. Projects belong in Games and apps. -->
+      <!-- Career and academics only. Projects have their own window. -->
       <div id="stops">
         <article class="stop" id="stop-india" data-stop="0">
           <h3>India</h3>
@@ -307,7 +308,7 @@
 </aside>
 
 <nav id="dock" aria-label="Apps">
-  <a href="#games" data-app="games"><i class="tile" data-icon="games"></i><span>Games</span></a>
+  <a href="#games" data-app="games"><i class="tile" data-icon="games"></i><span>Projects</span></a>
   <a href="#journey" data-app="journey"><i class="tile" data-icon="journey"></i><span>Journey</span></a>
   <a href="#about" data-app="about"><i class="tile" data-icon="about"></i><span>About me</span></a>
   <a href="#follow" data-app="follow"><i class="tile" data-icon="follow"></i><span>Follow</span></a>
@@ -327,7 +328,7 @@
 <div id="snap" aria-hidden="true"></div>
 <div id="menu" role="menu" hidden></div>
 <div id="search" role="dialog" aria-label="Search" aria-modal="true" hidden>
-  <div class="box"><input id="q" type="text" placeholder="Search games, places, links and settings" role="combobox" aria-expanded="true" aria-controls="hits" autocomplete="off" spellcheck="false"><ul id="hits" role="listbox"></ul></div>
+  <div class="box"><input id="q" type="text" placeholder="Search projects, places, links and settings" role="combobox" aria-expanded="true" aria-controls="hits" autocomplete="off" spellcheck="false"><ul id="hits" role="listbox"></ul></div>
 </div>
 <div id="saver" hidden></div>
 

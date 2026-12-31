@@ -40,6 +40,9 @@ html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not
 #map { width: 100%; } .land { fill: #d5e1fb; } .route { fill: none; stroke: var(--blue); stroke-width: 1.800; stroke-dasharray: 1 5; stroke-linecap: round; } .pin circle { fill: var(--blue); } .pin .halo { opacity: 0; } .pin text { font: 600 12px Geist, sans-serif; fill: var(--ink); }
 #foot { max-width: 720px; margin: 0 auto; padding: 30px 22px 60px; color: var(--soft); }
 
+/* Game or App, next to a project's name */
+.head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; } .kind { padding: 3px 11px; border-radius: 8px; background: var(--tint-2); color: var(--blue-ink); font-size: 14px; font-weight: 600; line-height: 1.4; } html:not(.os) .kind { margin-top: 10px; }
+
 /* Journey: academics has a solid blue badge and line, career a light one with a briefcase */
 .part { position: relative; margin-top: 18px; padding-left: 46px; } .part + .part { margin-top: 24px; }
 .part::before { content: ""; position: absolute; left: 16px; top: 40px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--tint-2); } .part.academics::before { background: var(--blue); }
