@@ -34,11 +34,17 @@ html:not(.os) #hi h1 { font-size: 52px; line-height: 1; letter-spacing: -.045em;
 html:not(.os) .win { margin-top: 64px; } html:not(.os) .win > h2 { font-size: 34px; letter-spacing: -.035em; line-height: 1.1; margin-bottom: 18px; }
 html:not(.os) .game, html:not(.os) .stop { padding: 26px 0; border-top: 1px solid var(--line); } html:not(.os) .shots { display: flex; gap: 8px; overflow-x: auto; } html:not(.os) .shots :is(img, video) { width: 84%; height: auto; flex: none; border-radius: 12px; }
 html:not(.os) h3 { font-size: 25px; margin: 18px 0 8px; } html:not(.os) .acts { margin: 14px 0; } html:not(.os) .face { width: 180px; } html:not(.os) .face canvas, .os .face img { display: none; } html:not(.os) .stop li + li, html:not(.os) .text p + p, html:not(.os) .links li + li, html:not(.os) .tools li + li { margin-top: 14px; }
-html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .links b { display: block; } html:not(.os) .tools b { display: block; }
+html:not(.os) .links b { display: block; } html:not(.os) .tools b { display: block; }
 html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not(.os) .land { fill: #26428e; } html.dark:not(.os) .face { border-radius: 18px; overflow: hidden; background: linear-gradient(#2a5fe8, #14308f); }
 #simple-look { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -28px 0 28px auto; padding: 0 14px; border-radius: 11px; background: var(--tint); color: var(--blue-ink); font-weight: 600; } #simple-look:hover { background: var(--tint-2); } #simple-look svg { width: 20px; height: 20px; } html:not(.dark) .sun, .dark .moon, .os #simple-look { display: none; }
 #map { width: 100%; } .land { fill: #d5e1fb; } .route { fill: none; stroke: var(--blue); stroke-width: 1.800; stroke-dasharray: 1 5; stroke-linecap: round; } .pin circle { fill: var(--blue); } .pin .halo { opacity: 0; } .pin text { font: 600 12px Geist, sans-serif; fill: var(--ink); }
 #foot { max-width: 720px; margin: 0 auto; padding: 30px 22px 60px; color: var(--soft); }
+
+/* Journey: academics has a solid blue badge and line, career a light one with a briefcase */
+.part { position: relative; margin-top: 18px; padding-left: 46px; } .part + .part { margin-top: 24px; }
+.part::before { content: ""; position: absolute; left: 16px; top: 40px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--tint-2); } .part.academics::before { background: var(--blue); }
+.part h4 { display: flex; align-items: center; min-height: 34px; margin: 0 0 6px -46px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; } .part h4 svg { width: 34px; height: 34px; padding: 7px; margin-right: 12px; border-radius: 10px; background: var(--tint-2); color: var(--blue-ink); } .part.academics h4 svg { background: var(--blue); color: #fff; }
+.part li span, .part li time { display: block; } .part li time { color: var(--soft); font-size: 15px; } .part li p { margin-top: 4px; }
 
 /* Whiskey: one big picture, three small ones */
 .dog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; } .dog img { width: 100%; border-radius: 9px; } .dog img:first-child { grid-column: 1 / -1; border-radius: 12px; }
@@ -125,7 +131,7 @@ html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not
 .os .pin { cursor: pointer; } .os .pin.on .halo { opacity: .28; animation: ring 2s ease-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes ring { from { scale: .6; opacity: .5; } to { scale: 1.9; opacity: 0; } } #map-plane { fill: var(--ink); visibility: hidden; }
 #tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 14px 0; padding: 4px; border-radius: 12px; background: var(--pane); } #tabs button { min-height: 38px; border-radius: 9px; font-weight: 600; color: var(--soft); } #tabs button:hover { color: var(--ink); } #tabs [aria-selected=true] { background: var(--blue); color: #fff; }
 .os .stop { display: none; padding: 6px 20px 16px; } .os .stop.show { display: block; } .os .stop h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.os .stop li { padding: 12px 0; } .os .stop li + li { border-top: 1px solid var(--line); } .stop b { display: block; font-weight: 600; line-height: 1.35; } .os .stop time { display: block; color: var(--soft); font-size: 15px; } .os .stop li p { margin-top: 4px; }
+.os .stop li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .stop b { display: block; font-weight: 600; line-height: 1.35; } .os .stop .from { padding-top: 8px; }
 
 /* ---------- About, Follow ---------- */
 .os .face { height: 158px; background: var(--scene) 50% 70%/cover, linear-gradient(#2355dd, #86a9ff); overflow: hidden; } .os .face canvas { width: 188px; margin: -4px auto 0; }
