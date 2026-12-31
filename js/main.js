@@ -91,6 +91,8 @@
   /* Clips play by themselves only while they are on screen. A click pauses them. */
   if (!calm.matches) for (const v of $$('.shots video')) { v.controls = false; let mine = false; new IntersectionObserver(([e]) => { if (e.isIntersecting && !mine) v.play().catch(() => {}); else v.pause(); }, { threshold: .5 }).observe(v); v.onclick = () => { mine = !v.paused; if (mine) v.pause(); else v.play().catch(() => {}); }; }
   function game(id) { for (const g of games) { const on = g.id === id; g.classList.toggle('show', on); if (on) $('.shots', g).scrollLeft = 0; } $$('button', shelf).forEach(b => b.setAttribute('aria-pressed', b.dataset.game === id)); $('#games .body').scrollTop = 0; Windows.link('games', id === games[0].id ? 'games' : id); }
+  /* All games fit side by side. If more are added than fit, the mouse wheel moves the row. */
+  shelf.addEventListener('wheel', e => { if (shelf.scrollWidth > shelf.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); shelf.scrollLeft += e.deltaY; } }, { passive: false });
   shelf.onclick = e => { const b = e.target.closest('button'); if (b) game(b.dataset.game); }; game(games[0].id);
 
   /* ---------- Windows that show another site ---------- */
@@ -152,7 +154,7 @@
   const box = $('#search'), q = $('#q'), hits = $('#hits'); let list = [], sel = 0, before = null;
   const INDEX = [
     ...Object.keys(Windows.names).filter(k => k !== 'trailer').map(k => ({ t: Windows.names[k], s: 'App', k: { play: 'game unboxedos', bricks: 'game play', follow: 'social links contact', settings: 'wallpaper theme dark weather' }[k] || '', f: () => Windows.open(k) })),
-    ...games.map(g => ({ t: g.dataset.short, s: 'Game', k: $('dl', g).textContent, f: () => route('#' + g.id) })), ...CITY.map((c, i) => ({ t: 'Fly to ' + c.name, s: 'Place', k: $('#stop-' + c.id).textContent, f: () => route('#stop-' + c.id) })),
+    ...games.map(g => ({ t: g.dataset.short.replace('\u200b', ''), s: 'Game', k: $('dl', g).textContent, f: () => route('#' + g.id) })), ...CITY.map((c, i) => ({ t: 'Fly to ' + c.name, s: 'Place', k: $('#stop-' + c.id).textContent, f: () => route('#stop-' + c.id) })),
     ...$$('.links a').map(a => ({ t: $('b', a).textContent, s: 'Link', k: 'follow social', f: () => a.click() })), ...Object.entries(ACT).filter(([k]) => k !== 'search').map(([, a]) => ({ t: a[0], s: 'Action', k: '', f: a[1] })),
   ];
   function find() {
