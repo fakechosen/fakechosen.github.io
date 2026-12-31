@@ -146,6 +146,7 @@
   $('#desk').addEventListener('contextmenu', e => { if (!bare(e)) return; e.preventDefault(); showMenu(['settings', 'next', 'snow', 'fire', '', 'tidy', 'clear'], e.clientX, e.clientY, null); });
 
   /* ---------- The wallpaper answers clicks too ---------- */
+  $('#cam-close').onclick = () => change('cam', 'off');
   $('#desk').addEventListener('click', e => { if (!bare(e) || !menu.hidden) return; const k = World.hit(e.clientX, e.clientY); if (k === 'tower') { World.lights(); Sound.play('on'); Facecam.say('Told you.'); } if (k === 'taj') { World.kites(); Facecam.say('Kite season.'); } if (k === 'wheel') { World.launch(); Facecam.say('We have liftoff.'); } if (k === 'burj') { World.fireworks(6); Facecam.say('They do this every New Year.'); } });
   $('#desk').addEventListener('pointermove', e => { $('#desk').style.cursor = bare(e) && ['tower', 'wheel', 'burj', 'taj'].includes(World.hit(e.clientX, e.clientY)) ? 'pointer' : ''; });
 
