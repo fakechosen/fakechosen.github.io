@@ -60,7 +60,7 @@
   const busy = () => document.hidden || /in-app|has-max/.test(body.className) || !$('#search').hidden || ['play', 'trailer', 'bricks'].some(Windows.isOpen) || !!$('#journey:hover, #journey :focus-visible');
   setInterval(() => { const now = performance.now(); if (World.flying) due = now + STAY; else if (busy()) due = Math.max(due, now + 2500); else if (auto && !saving && now >= due) step(1, true); }, 200);
   World.on('leave', i => { if (guided) words(HELLO[0], STORY[i]); else { Sound.play('fly'); words(...PLACES[i]); } guided = false; $('#trip-name').textContent = CITY[i].name; mapFly(i); stop(i); clock(); });
-  World.on('arrive', () => { showWeather(); $$('.cities button').forEach((b, i) => b.setAttribute('aria-pressed', i === World.at)); }); World.on('rise', x => Sound.play('whistle', x)); World.on('boom', x => Sound.play('boom', x));
+  World.on('arrive', () => { showWeather(); $$('.cities button').forEach((b, i) => b.setAttribute('aria-pressed', i === World.at)); }); World.on('liftoff', x => Sound.play('rocket', x)); World.on('leave', () => Sound.play('land')); World.on('rise', x => Sound.play('whistle', x)); World.on('boom', x => Sound.play('boom', x));
 
   const tabs = document.createElement('div'); tabs.id = 'tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Stops'); $('#stops').before(tabs);
   CITY.forEach((c, i) => tabs.insertAdjacentHTML('beforeend', `<button role="tab" data-stop="${i}" aria-controls="stop-${c.id}">${c.name}</button>`));

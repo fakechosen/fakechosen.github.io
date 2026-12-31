@@ -358,7 +358,7 @@ const World = (() => {
   }
 
   /* A rocket over Florida */
-  function launch() { if (api.at === FLORIDA && !calm.matches) rocket = { t: 0 }; }
+  function launch() { if (api.at === FLORIDA && !calm.matches) { rocket = { t: 0 }; emit('liftoff', clamp((v.cx + 182 * v.s) / v.w, 0, 1)); } }
   function drawRocket(dt) {
     rocket.t += dt / 1000; const T = rocket.t, k = Math.min(1, T / 5.2), at = q => [182 + 210 * q ** 2.6, -40 - 780 * q ** 1.7], ox = v.cx + off(FLORIDA, cam) * GAP.far * v.s; if (T > 9) { rocket = null; return; }
     g.save(); g.setTransform(v.s, 0, 0, v.s, ox, v.y); g.lineCap = 'round'; const fade = T > 6 ? 1 - (T - 6) / 3 : 1;
