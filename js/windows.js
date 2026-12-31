@@ -35,7 +35,8 @@ const Windows = (() => {
     const p = PLACE[w.id], gap = 24, top = BAR + 22;
     w.w = Math.min(p.w, innerWidth - gap * 2); w.x = gap + (innerWidth - gap * 2 - w.w) * p.x; w.y = top;
     const d = $('#dock').getBoundingClientRect(), under = w.x < d.right + 8 && w.x + w.w > d.left - 8; /* stay above the dock */
-    const floor = innerHeight - (under ? 100 : gap); w.floor = floor; w.h = p.h && Math.min(p.h, floor - top); w.back = null; w.el.classList.remove('max'); put(w);
+    const cam = $('#cam').getBoundingClientRect(), over = !p.h && !p.y && cam.width && w.x < cam.right; /* and above the facecam */
+    const floor = over ? cam.top - 14 : innerHeight - (under ? 100 : gap); w.floor = floor; w.h = p.h && Math.min(p.h, floor - top); w.back = null; w.el.classList.remove('max'); put(w);
     if (p.y) { const tall = w.h || w.el.offsetHeight; w.y = top + Math.max(0, floor - top - tall) * p.y; put(w); } w.placed = true;
   }
   function fly(w, out) {
