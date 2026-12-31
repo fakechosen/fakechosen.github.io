@@ -80,14 +80,16 @@
   /* ---------- Games ---------- */
   const games = $$('.game'), shelf = document.createElement('div'); shelf.id = 'shelf'; $('#games .body').append(shelf);
   for (const g of games) {
-    const s = $('.shots', g), pics = $$('img', s), box = document.createElement('div'); box.className = 'stage'; s.before(box); box.append(s); s.tabIndex = 0; s.setAttribute('aria-label', 'Screenshots');
+    const s = $('.shots', g), pics = $$('img, video', s), box = document.createElement('div'); box.className = 'stage'; s.before(box); box.append(s); s.tabIndex = 0; s.setAttribute('aria-label', 'Screenshots');
     if (pics.length > 1) {
       box.insertAdjacentHTML('beforeend', `<button class="turn prev" aria-label="Previous picture">${icon('<path d="M15 5l-7 7 7 7"/>')}</button><button class="turn next" aria-label="Next picture">${icon('<path d="M9 5l7 7-7 7"/>')}</button><div class="pips" aria-hidden="true">${pics.map(() => '<i></i>').join('')}</div>`);
       const [prev, next] = $$('.turn', box), mark = () => { const i = Math.round(s.scrollLeft / (s.clientWidth || 1)); $$('.pips i', box).forEach((p, k) => p.classList.toggle('on', k === i)); prev.disabled = !i; next.disabled = i >= pics.length - 1; }, turn = d => s.scrollTo({ left: (Math.round(s.scrollLeft / s.clientWidth) + d) * s.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' });
       prev.onclick = () => turn(-1); next.onclick = () => turn(1); s.addEventListener('scroll', mark, { passive: true }); mark();
     }
-    shelf.insertAdjacentHTML('beforeend', `<button data-game="${g.id}"><img src="${pics[0].getAttribute('src')}" alt="">${g.dataset.short}</button>`);
+    shelf.insertAdjacentHTML('beforeend', `<button data-game="${g.id}"><img src="${pics[0].getAttribute('poster') || pics[0].getAttribute('src')}" alt="">${g.dataset.short}</button>`);
   }
+  /* Clips play by themselves only while they are on screen. A click pauses them. */
+  if (!calm.matches) for (const v of $$('.shots video')) { v.controls = false; let mine = false; new IntersectionObserver(([e]) => { if (e.isIntersecting && !mine) v.play().catch(() => {}); else v.pause(); }, { threshold: .5 }).observe(v); v.onclick = () => { mine = !v.paused; if (mine) v.pause(); else v.play().catch(() => {}); }; }
   function game(id) { for (const g of games) { const on = g.id === id; g.classList.toggle('show', on); if (on) $('.shots', g).scrollLeft = 0; } $$('button', shelf).forEach(b => b.setAttribute('aria-pressed', b.dataset.game === id)); $('#games .body').scrollTop = 0; Windows.link('games', id === games[0].id ? 'games' : id); }
   shelf.onclick = e => { const b = e.target.closest('button'); if (b) game(b.dataset.game); }; game(games[0].id);
 

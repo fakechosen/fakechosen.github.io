@@ -28,11 +28,11 @@ dl div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; p
 canvas.me { width: 100%; }
 
 /* ---------- The simple version: a normal page ---------- */
-html:not(.os) #world, html:not(.os) #bar, html:not(.os) #cam, html:not(.os) #dock, html:not(.os) .extra, html:not(.os) #snap, html:not(.os) #menu, html:not(.os) #search, html:not(.os) #map-plane { display: none; }
+html:not(.os) #trip, html:not(.os) #world, html:not(.os) #bar, html:not(.os) #cam, html:not(.os) #dock, html:not(.os) .extra, html:not(.os) #snap, html:not(.os) #menu, html:not(.os) #search, html:not(.os) #map-plane { display: none; }
 html:not(.os) #desk { max-width: 720px; margin: 0 auto; padding: 56px 22px 20px; }
 html:not(.os) #hi h1 { font-size: 52px; line-height: 1; letter-spacing: -.045em; font-weight: 600; } html:not(.os) #hi p { margin-top: 14px; font-size: 20px; max-width: 34ch; }
 html:not(.os) .win { margin-top: 64px; } html:not(.os) .win > h2 { font-size: 34px; letter-spacing: -.035em; line-height: 1.1; margin-bottom: 18px; }
-html:not(.os) .game, html:not(.os) .stop { padding: 26px 0; border-top: 1px solid var(--line); } html:not(.os) .shots { display: flex; gap: 8px; overflow-x: auto; } html:not(.os) .shots img { width: 84%; border-radius: 12px; }
+html:not(.os) .game, html:not(.os) .stop { padding: 26px 0; border-top: 1px solid var(--line); } html:not(.os) .shots { display: flex; gap: 8px; overflow-x: auto; } html:not(.os) .shots :is(img, video) { width: 84%; height: auto; flex: none; border-radius: 12px; }
 html:not(.os) h3 { font-size: 25px; margin: 18px 0 8px; } html:not(.os) .acts { margin: 14px 0; } html:not(.os) .face { width: 180px; } html:not(.os) .face canvas, .os .face img { display: none; } html:not(.os) .stop li + li, html:not(.os) .text p + p, html:not(.os) .links li + li, html:not(.os) .tools li + li { margin-top: 14px; }
 html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .links b { display: block; } html:not(.os) .tools b { display: block; }
 html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not(.os) .land { fill: #26428e; } html.dark:not(.os) .face { border-radius: 18px; overflow: hidden; background: linear-gradient(#2a5fe8, #14308f); }
@@ -104,7 +104,7 @@ html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not
 
 /* ---------- Games ---------- */
 .os #games .body { display: flex; flex-direction: column; } .os .game { display: none; } .os .game.show { display: block; flex: 1 0 auto; }
-.stage { position: relative; } .os .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: #0b1230; aspect-ratio: 16/9; width: 100%; max-height: 34cqh; } .os .shots::-webkit-scrollbar { display: none; } .os .shots img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; scroll-snap-align: start; }
+.stage { position: relative; } .os .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: #0b1230; aspect-ratio: 16/9; width: 100%; max-height: 34cqh; } .os .shots::-webkit-scrollbar { display: none; } .os .shots :is(img, video) { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; scroll-snap-align: start; }
 .turn { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #061652c9; color: #fff; } .turn:hover { background: var(--blue); } .turn svg { width: 18px; height: 18px; } .turn.prev { left: 10px; } .turn.next { right: 10px; } .turn[disabled] { visibility: hidden; }
 .pips { position: absolute; left: 50%; bottom: 10px; translate: -50% 0; display: flex; gap: 6px; padding: 5px 8px; border-radius: 9px; background: #061652a6; } .pips i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff70; } .pips i.on { background: #fff; }
 .os .game .info { padding: 18px 20px 14px; } .os .game h3 { font-size: 28px; } .os .game .info > p { margin-top: 8px; } .os .game .acts { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 12px !important; } .os .game dl { font-size: 15px; }
