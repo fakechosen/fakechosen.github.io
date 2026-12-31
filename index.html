@@ -20,7 +20,7 @@
 <script>
 /* The page below is ordinary HTML. This turns it into the desktop, unless
    someone asked for the simple page or has JavaScript off. */
-(function () { var s; try { s = localStorage.getItem('jai-simple'); } catch (e) {} if (!/[?&]simple/.test(location.search) && s !== '1') document.documentElement.className = 'os'; })();
+(function () { var s; try { s = localStorage.getItem('jai-simple'); } catch (e) {} if (!/[?&]simple/.test(location.search) && s !== '1') document.documentElement.className = 'os'; try { if (JSON.parse(localStorage.getItem('jai-settings-2') || '{}').look === 'dark') document.documentElement.classList.add('dark'); } catch (e) {} })();
 </script>
 </head>
 <body>
@@ -29,11 +29,13 @@
 <header id="bar">
   <button id="menu-button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.500 17.500 5.800v8.400L10 18.500l-7.500-4.300V5.800z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/><path d="M12.900 7.700a3.700 3.700 0 1 0 0 4.600" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>chosenOS</button>
   <span id="where" aria-live="off"></span>
+  <button id="look-button" aria-pressed="false" aria-label="Dark mode"></button>
   <button id="sound-button" aria-pressed="false" aria-label="Sound"></button>
   <button id="search-button" aria-label="Search"></button>
 </header>
 
 <main id="desk">
+  <button id="simple-look" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></g><g class="moon"><path d="M20 14.300A8.300 8.300 0 0 1 9.700 4 8.300 8.300 0 1 0 20 14.300z"/></g></svg><span>Dark mode</span></button>
   <div id="hi">
     <h1>Hey, I'm Jai.</h1>
     <p>Now I'm in Toronto, studying AI and making games. Online I go by Chosen.</p>
@@ -246,7 +248,7 @@
       <fieldset class="cities"><legend>Wallpaper</legend></fieldset>
       <fieldset data-set="time"><legend>Light</legend></fieldset>
       <fieldset data-set="weather"><legend>Weather</legend></fieldset>
-      <fieldset data-set="look"><legend>Windows</legend></fieldset>
+      <fieldset data-set="look"><legend>Mode</legend></fieldset>
       <fieldset data-set="cam"><legend>Facecam</legend></fieldset>
       <fieldset data-set="sound"><legend>Sound</legend></fieldset>
       <p class="credits">Live light follows the real sun in each city. Live weather comes from <a href="https://open-meteo.com/">Open-Meteo</a>, the map from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Prefer a normal page? <a href="?simple" data-act="simple">Open the simple version</a>.</p>
@@ -264,7 +266,7 @@
   <a href="#journey" data-app="journey"><i class="tile" data-icon="journey"></i><span>Journey</span></a>
   <a href="#about" data-app="about"><i class="tile" data-icon="about"></i><span>About me</span></a>
   <a href="#follow" data-app="follow"><i class="tile" data-icon="follow"></i><span>Follow</span></a>
-  <a href="#play" data-app="play" class="extra split"><i class="tile"><img src="media/unboxed-icon.webp" alt=""></i><span>UnboxedOS</span></a>
+  <a href="#play" data-app="play" class="extra split"><i class="tile"><img src="media/unboxed-icon.svg" alt=""></i><span>UnboxedOS</span></a>
   <a href="#bricks" data-app="bricks" class="extra"><i class="tile" data-icon="bricks"></i><span>Brick Breaker</span></a>
   <a href="#terminal" data-app="terminal" class="extra"><i class="tile" data-icon="terminal"></i><span>Terminal</span></a>
   <a href="#settings" data-app="settings" class="extra"><i class="tile" data-icon="settings"></i><span>Settings</span></a>
@@ -288,7 +290,19 @@
 
 <script>
 if (document.documentElement.classList.contains('os')) ['world', 'windows', 'sound', 'facecam', 'bricks', 'main'].forEach(function (n) { var s = document.createElement('script'); s.src = 'js/' + n + '.js'; s.async = false; document.body.appendChild(s); });
-else document.querySelector('[data-act=desktop]').onclick = function () { try { localStorage.removeItem('jai-simple'); } catch (e) {} };
+else {
+  document.querySelector('[data-act=desktop]').onclick = function () { try { localStorage.removeItem('jai-simple'); } catch (e) {} };
+  /* Dark mode on the simple page. Saved with the desktop's settings, so both versions match. */
+  (function () {
+    var b = document.getElementById('simple-look'), c = document.documentElement.classList;
+    var label = function () { b.lastChild.textContent = c.contains('dark') ? 'Light mode' : 'Dark mode'; };
+    b.hidden = false; label();
+    b.onclick = function () {
+      var dark = c.toggle('dark'); label();
+      try { var s = JSON.parse(localStorage.getItem('jai-settings-2') || '{}'); s.look = dark ? 'dark' : 'light'; localStorage.setItem('jai-settings-2', JSON.stringify(s)); } catch (e) {}
+    };
+  })();
+}
 </script>
 </body>
 </html>

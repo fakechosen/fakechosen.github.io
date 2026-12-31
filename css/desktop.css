@@ -7,13 +7,13 @@
   --bar: 38px; --dock: 104px;
 }
 .dark {
-  --ink: #eef3ff; --soft: #a9b8dd; --line: #21336b; --blue: #3d74ff; --blue-ink: #a9c4ff; --tint: #1b2f6b; --tint-2: #254089;
+  --ink: #eef3ff; --soft: #a9b8dd; --line: #21336b; --blue: #2f68ff; --blue-ink: #a9c4ff; --tint: #1b2f6b; --tint-2: #254089;
   --pane: #12204f; --win: #0c1740; --head: #101d4c; --head-on: #182a66;
 }
 
 /* ---------- Shared by both versions ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: #fff; font: 400 16px/1.5 Geist, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--win); font: 400 16px/1.5 Geist, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
 ul { list-style: none; } fieldset { border: 0; min-width: 0; } i { font-style: normal; }
 img, canvas { display: block; } img { max-width: 100%; height: auto; }
@@ -34,6 +34,8 @@ html:not(.os) .win { margin-top: 64px; } html:not(.os) .win > h2 { font-size: 34
 html:not(.os) .game, html:not(.os) .stop { padding: 26px 0; border-top: 1px solid var(--line); } html:not(.os) .shots { display: flex; gap: 8px; overflow-x: auto; } html:not(.os) .shots img { width: 84%; border-radius: 12px; }
 html:not(.os) h3 { font-size: 25px; margin: 18px 0 8px; } html:not(.os) .acts { margin: 14px 0; } html:not(.os) .face { width: 180px; } html:not(.os) .face canvas, .os .face img { display: none; } html:not(.os) .stop li + li, html:not(.os) .text p + p, html:not(.os) .links li + li, html:not(.os) .tools li + li { margin-top: 14px; }
 html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .links b { display: block; } html:not(.os) .tools b { display: block; }
+html.dark:not(.os) { color-scheme: dark; background: var(--win); } html.dark:not(.os) .land { fill: #26428e; } html.dark:not(.os) .face { border-radius: 18px; overflow: hidden; background: linear-gradient(#2a5fe8, #14308f); }
+#simple-look { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -28px 0 28px auto; padding: 0 14px; border-radius: 11px; background: var(--tint); color: var(--blue-ink); font-weight: 600; } #simple-look:hover { background: var(--tint-2); } #simple-look svg { width: 20px; height: 20px; } html:not(.dark) .sun, .dark .moon, .os #simple-look { display: none; }
 #map { width: 100%; } .land { fill: #d5e1fb; } .route { fill: none; stroke: var(--blue); stroke-width: 1.800; stroke-dasharray: 1 5; stroke-linecap: round; } .pin circle { fill: var(--blue); } .pin .halo { opacity: 0; } .pin text { font: 600 12px Geist, sans-serif; fill: var(--ink); }
 #foot { max-width: 720px; margin: 0 auto; padding: 30px 22px 60px; color: var(--soft); }
 
@@ -87,6 +89,10 @@ html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .
 #cam.asleep #cam-face span::before { background: #8ea2d8; }
 #talk { position: absolute; left: 0; bottom: calc(100% + 16px); width: max-content; max-width: 290px; padding: 10px 15px; border-radius: 14px; background: #fff; color: #0d1428; font-weight: 500; line-height: 1.4; box-shadow: 0 10px 30px #04124a66; visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity .16s, translate .16s, visibility .16s; }
 #talk::after { content: ""; position: absolute; left: 34px; bottom: -6px; width: 14px; height: 14px; background: #fff; rotate: 45deg; } #talk.on { visibility: visible; opacity: 1; translate: 0 0; }
+
+/* ---------- Dark mode on the desktop itself ---------- */
+.os.dark #bar { background: #050d30e0; } .os.dark #dock { background: #07134099; box-shadow: inset 0 0 0 1px #ffffff2e; } .os.dark .tile { background: #14245c; color: #a9c4ff; } .os.dark #dock a:nth-child(even) .tile { background: #2450c8; color: #fff; }
+.os.dark #dock a.open::after { background: #fff; } .os.dark #cam-face { box-shadow: 0 0 0 3px #21336b, 0 16px 40px #030f4a80; } .os.dark #talk { box-shadow: 0 0 0 1px #3a55a8, 0 10px 30px #04124a66; } .os.dark #talk, .os.dark #talk::after { background: var(--win); color: var(--ink); }
 
 /* ---------- Menus and search ---------- */
 #menu { position: fixed; z-index: 990; min-width: 230px; padding: 6px; border-radius: 13px; background: var(--win); box-shadow: 0 0 0 1px #06186133, 0 18px 50px #030f4a80; } #menu button { display: flex; justify-content: space-between; gap: 26px; width: 100%; min-height: 36px; align-items: center; padding: 0 12px; border-radius: 8px; text-align: left; } #menu button:hover, #menu button:focus-visible { background: var(--blue); color: #fff; outline: 0; } #menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 12px; } #menu kbd { font: inherit; color: var(--soft); } #menu button:is(:hover, :focus-visible) kbd { color: #fff; }
@@ -154,6 +160,7 @@ html:not(.os) .stop time { display: block; color: var(--soft); } html:not(.os) .
   #cam { left: auto; right: max(24px, calc(50vw - 226px)); bottom: calc(206px + env(safe-area-inset-bottom)); width: 104px; } #cam-face { aspect-ratio: 1/.92; border-radius: 0; background: none; box-shadow: none; } #cam-face canvas { width: 100%; bottom: -12%; } #cam-face span { display: none; } #talk { left: auto; right: 0; bottom: calc(100% + 8px); max-width: 230px; } #talk::after { left: auto; right: 44px; }
   #search .box { top: 12px; } #where { font-size: 14px; padding: 0 2px; } #bar { padding: 0 4px; gap: 0; } .os .stop, .os .game .info { max-width: 640px; }
 }
+@media (max-width: 430px) { #menu-button { font-size: 0; gap: 0 !important; } } /* only the logo, so the top bar fits */
 @media (max-width: 820px) and (max-height: 640px) { #cam { display: none; } .os #hi { top: calc(var(--bar) + 12px); } .os #hi h1 { font-size: 36px; } .os #hi p { font-size: 15px; margin-top: 6px; } }
 @media (min-width: 821px) and (max-height: 640px) { #cam { width: 150px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
