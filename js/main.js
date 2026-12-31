@@ -3,7 +3,7 @@
   const root = document.documentElement, body = document.body, calm = World.calm, H = World.HOME, CITY = World.CITIES;
   const pad = d => icon(d);
   const ICON = {
-    games: pad('<path d="M7 7h10a5 5 0 0 1 4.900 6l-.8 3.300a2.600 2.600 0 0 1-4.600.9L15 15H9l-1.500 2.200a2.600 2.600 0 0 1-4.600-.9L2.100 13A5 5 0 0 1 7 7z"/><path d="M7.500 9.500v3M6 11h3M16 11h.01M18 9.800h.01"/>'),
+    games: pad('<path d="M3 7.500A2.500 2.500 0 0 1 5.500 5h3.700a2 2 0 0 1 1.600.8L12.300 7.800h6.200A2.500 2.500 0 0 1 21 10.300v6.200a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500z"/><path d="M3 11.300h18"/>'),
     journey: pad('<circle cx="6" cy="19" r="2.300"/><circle cx="18" cy="5" r="2.300"/><path d="M8.300 19H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.700"/>'),
     about: pad('<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/>'),
     follow: pad('<path d="M10 14a4.500 4.500 0 0 0 6.500.3l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.500 1.500"/><path d="M14 10a4.500 4.500 0 0 0-6.500-.3l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.500-1.500"/>'),
@@ -91,6 +91,8 @@
   /* Clips play by themselves only while they are on screen. A click pauses them. */
   if (!calm.matches) for (const v of $$('.shots video')) { v.controls = false; let mine = false; new IntersectionObserver(([e]) => { if (e.isIntersecting && !mine) v.play().catch(() => {}); else v.pause(); }, { threshold: .5 }).observe(v); v.onclick = () => { mine = !v.paused; if (mine) v.pause(); else v.play().catch(() => {}); }; }
   function game(id) { for (const g of games) { const on = g.id === id; g.classList.toggle('show', on); if (on) $('.shots', g).scrollLeft = 0; } $$('button', shelf).forEach(b => b.setAttribute('aria-pressed', b.dataset.game === id)); $('#games .body').scrollTop = 0; Windows.link('games', id === games[0].id ? 'games' : id); }
+  /* All games fit side by side. If more are added than fit, the mouse wheel moves the row. */
+  shelf.addEventListener('wheel', e => { if (shelf.scrollWidth > shelf.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); shelf.scrollLeft += e.deltaY; } }, { passive: false });
   shelf.onclick = e => { const b = e.target.closest('button'); if (b) game(b.dataset.game); }; game(games[0].id);
 
   /* ---------- Windows that show another site ---------- */
@@ -152,7 +154,7 @@
   const box = $('#search'), q = $('#q'), hits = $('#hits'); let list = [], sel = 0, before = null;
   const INDEX = [
     ...Object.keys(Windows.names).filter(k => k !== 'trailer').map(k => ({ t: Windows.names[k], s: 'App', k: { play: 'game unboxedos', bricks: 'game play', follow: 'social links contact', settings: 'wallpaper theme dark weather' }[k] || '', f: () => Windows.open(k) })),
-    ...games.map(g => ({ t: g.dataset.short, s: 'Game', k: $('dl', g).textContent, f: () => route('#' + g.id) })), ...CITY.map((c, i) => ({ t: 'Fly to ' + c.name, s: 'Place', k: $('#stop-' + c.id).textContent, f: () => route('#stop-' + c.id) })),
+    ...games.map(g => ({ t: g.dataset.short.replace('\u200b', ''), s: $('.kind', g).textContent, k: 'project ' + $('dl', g).textContent, f: () => route('#' + g.id) })), ...CITY.map((c, i) => ({ t: 'Fly to ' + c.name, s: 'Place', k: $('#stop-' + c.id).textContent, f: () => route('#stop-' + c.id) })),
     ...$$('.links a').map(a => ({ t: $('b', a).textContent, s: 'Link', k: 'follow social', f: () => a.click() })), ...Object.entries(ACT).filter(([k]) => k !== 'search').map(([, a]) => ({ t: a[0], s: 'Action', k: '', f: a[1] })),
   ];
   function find() {
@@ -169,10 +171,10 @@
   /* ---------- Terminal ---------- */
   const log = $('#log'), cmd = $('#cmd'), past = []; let back = 0;
   const print = (t, c) => { const d = document.createElement('div'); if (c) d.className = c; d.textContent = t; log.append(d); }, cities = CITY.map(c => c.id);
-  const OPEN = { ...Object.fromEntries(Object.keys(Windows.names).filter(k => k !== 'trailer').map(k => [k, k])), unboxedos: 'play', brickbreaker: 'bricks' };
+  const OPEN = { ...Object.fromEntries(Object.keys(Windows.names).filter(k => k !== 'trailer').map(k => [k, k])), projects: 'games', unboxedos: 'play', brickbreaker: 'bricks' };
   const CMD = {
     help: () => 'ls               what is on this computer\nopen <name>      open an app\nfly <place>      india, dubai, florida or toronto\nplay             open UnboxedOS\nwhoami           who is this\ntime <name>      live, dawn, day, dusk or night\nweather <name>   live, clear, cloud, rain or snow\nfireworks        go on\nclear            wipe the screen\n\nThere are a few more. They are not on this list.',
-    ls: () => Object.keys(OPEN).join('  '), whoami: () => 'You are a visitor. The person you want is Jai Bhatia, who goes by Chosen, makes games and studies AI in Toronto.',
+    ls: () => Object.keys(OPEN).filter(k => k !== 'games').join('  '), whoami: () => 'You are a visitor. The person you want is Jai Bhatia, who goes by Chosen, makes games and is currently pursuing AI development in Toronto.',
     open: a => { const k = OPEN[a.toLowerCase().replace(/\s/g, '')]; if (!k) return `There is no app called "${a}". Type ls to see them.`; Windows.open(k); return `Opening ${Windows.names[k]}.`; }, play: () => CMD.open('unboxedos'),
     fly: a => { const i = cities.indexOf(a.toLowerCase()); if (i < 0) return 'Fly where? india, dubai, florida or toronto.'; if (i === World.at) return `You are already in ${CITY[i].name}. It is ${World.localTime(i)}.`; World.fly(i); return `Boarding for ${CITY[i].name}. Local time there is ${World.localTime(i)}.`; },
     time: a => { const k = a === 'live' ? 'auto' : a; if (!OPTIONS.time[k]) return `It is ${World.localTime(World.at)} in ${CITY[World.at].name}. Try: time dusk`; change('time', k); return 'Done.'; }, weather: a => { if (!OPTIONS.weather[a]) { const w = sky[World.at]; return w ? `${w.t}°C and ${w.kind} in ${CITY[World.at].name}.` : 'Try: weather snow'; } change('weather', a); return 'Done.'; }, snow: () => CMD.weather('snow'), dark: () => { change('look', 'dark'); return 'Lights off.'; }, light: () => { change('look', 'light'); return 'Lights on.'; },
@@ -202,7 +204,7 @@
 
   /* ---------- Where the greeting and the landmark stand ----------
      With room for windows on both sides they stay in the middle. On a smaller
-     screen they move left, clear of the Games window. */
+     screen they move left, clear of the Projects window. */
   function layout() { const one = innerWidth > 820 && innerWidth < 1360, free = one ? innerWidth - 480 : innerWidth, c = free / 2; root.style.setProperty('--cx', c + 'px'); root.style.setProperty('--free', (one ? free - 40 : innerWidth > 820 ? innerWidth - 2 * 440 : innerWidth * .92) + 'px'); World.centre(c / innerWidth); }
   addEventListener('resize', layout); layout();
 
