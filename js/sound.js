@@ -11,5 +11,5 @@ const Sound = (() => {
     fly: () => noise(1.8, .16, 520), boom: () => noise(.7, .22, 900), key: () => tone(1200, .025, { type: 'square', vol: .012 }),
     brick: p => tone(420 * p, .09, { type: 'triangle', vol: .12 }), wall: () => tone(260, .05, { vol: .06 }), paddle: () => tone(330, .08, { type: 'triangle', vol: .12 }), launch: () => tone(330, .15, { to: 700 }), power: () => { tone(660, .1); tone(990, .16, { at: .07 }); }, lose: () => tone(300, .4, { to: 80, type: 'triangle', vol: .14 }), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, { at: i * .09 })),
   };
-  return { play(k, p) { if (!on || !ctx || !SET[k]) return; try { SET[k](p); } catch (e) {} }, set(v) { on = v; }, get ready() { return !!ctx && ctx.state === 'running'; }, get on() { return on; } };
+  return { play(k, p) { if (!on || document.body.classList.contains('saving') || !ctx || !SET[k]) return; try { SET[k](p); } catch (e) {} }, set(v) { on = v; }, get ready() { return !!ctx && ctx.state === 'running'; }, get on() { return on; } };
 })();

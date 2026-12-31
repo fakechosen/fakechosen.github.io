@@ -15,6 +15,7 @@
     github: pad('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>'),
     linkedin: pad('<rect x="3" y="8" width="18" height="12" rx="2.500"/><path d="M9 8V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v2M3 13h18"/>'),
     search: pad('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>'),
+    sun: pad('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/>'), moon: pad('<path d="M20 14.300A8.300 8.300 0 0 1 9.700 4 8.300 8.300 0 1 0 20 14.300z"/>'),
     sound0: pad('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5"/>'), sound1: pad('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.800 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>'),
   };
   for (const e of $$('[data-icon]')) e.innerHTML = ICON[e.dataset.icon];
@@ -25,7 +26,7 @@
   let set = { ...DEFAULTS }; try { set = { ...set, ...JSON.parse(localStorage.getItem('jai-settings-2') || '{}') }; } catch (e) {}
   const OPTIONS = { time: { auto: 'Live', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' }, weather: { live: 'Live', clear: 'Clear', cloud: 'Cloudy', rain: 'Rain', snow: 'Snow' }, look: { light: 'Light', dark: 'Dark' }, cam: { on: 'On', off: 'Off' }, sound: { on: 'On', off: 'Off' } };
   function apply(k) {
-    if (k === 'time') { World.setTime(set.time); thumbs(); } if (k === 'weather') showWeather(); if (k === 'look') root.classList.toggle('dark', set.look === 'dark'); if (k === 'cam') Facecam.show(set.cam === 'on');
+    if (k === 'time') { World.setTime(set.time); thumbs(); } if (k === 'weather') showWeather(); if (k === 'look') { const dark = set.look === 'dark'; root.classList.toggle('dark', dark); $('#look-button').innerHTML = ICON[dark ? 'sun' : 'moon']; $('#look-button').setAttribute('aria-pressed', dark); } if (k === 'cam') Facecam.show(set.cam === 'on');
     if (k === 'sound') { Sound.set(set.sound === 'on'); $('#sound-button').innerHTML = ICON['sound' + +(set.sound === 'on')]; $('#sound-button').setAttribute('aria-pressed', set.sound === 'on'); }
     for (const b of $$(`[data-set=${k}] .chip`)) b.setAttribute('aria-pressed', b.dataset.v === set[k]);
   }
@@ -35,6 +36,7 @@
   $('.cities').onclick = e => { const b = e.target.closest('button'); if (b) World.fly(+b.dataset.city); };
   function thumbs() { if (Windows.isOpen('settings')) $$('.cities canvas').forEach((c, i) => World.thumb(c, i)); }
   Windows.on('settings', 'open', thumbs);
+  $('#look-button').onclick = () => change('look', set.look === 'dark' ? 'light' : 'dark');
   $('#sound-button').onclick = () => change('sound', set.sound === 'on' ? 'off' : 'on');
 
   /* ---------- Real weather and time ---------- */
@@ -118,7 +120,7 @@
   const ACT = {
     search: ['Search', () => search(true), '/'], settings: ['Wallpaper and settings', () => Windows.open('settings')], tidy: ['Tidy windows', () => Windows.tidy()], clear: ['Show the desktop', () => Windows.clear()],
     tour: ['Fly the whole journey', () => { Windows.clear(); tour(); }], next: ['Fly to the next city', () => World.fly((World.at + 1) % CITY.length)], saver: ['Screensaver', () => saver(true)], simple: ['Simple page', simple],
-    snow: ['Let it snow', () => change('weather', set.weather === 'snow' ? 'live' : 'snow')], fire: ['Set off fireworks', () => World.fireworks(9)], look: ['Light or dark windows', () => change('look', set.look === 'dark' ? 'light' : 'dark')], cam: ['Facecam on or off', () => change('cam', set.cam === 'on' ? 'off' : 'on')], sound: ['Sound on or off', () => $('#sound-button').click()],
+    snow: ['Let it snow', () => change('weather', set.weather === 'snow' ? 'live' : 'snow')], fire: ['Set off fireworks', () => World.fireworks(9)], look: ['Light or dark mode', () => change('look', set.look === 'dark' ? 'light' : 'dark')], cam: ['Facecam on or off', () => change('cam', set.cam === 'on' ? 'off' : 'on')], sound: ['Sound on or off', () => $('#sound-button').click()],
     left: ['Snap this window left', () => Windows.snapTo('left')], right: ['Snap this window right', () => Windows.snapTo('right')], max: ['Maximize this window', () => Windows.front && Windows.maximise(Windows.front)],
   };
 

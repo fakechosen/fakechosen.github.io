@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#2a66ff"/><stop offset="1" stop-color="#0a2384"/></linearGradient>
+    <linearGradient id="in" x2="0" y2="1"><stop stop-color="#06124a"/><stop offset="1" stop-color="#1f5bff"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h64v64H0z"/>
+  <!-- back flaps, then the inside of the box -->
+  <path fill="#7ea6ff" d="M15 34 32 25.500 25 19 8 27.500zM49 34 32 25.500 39 19l17 8.500z"/>
+  <path fill="url(#in)" d="M15 34 32 25.500 49 34 32 42.500z"/>
+  <!-- the pointer coming out -->
+  <path fill="#fff" stroke="#0a2384" stroke-width="2.400" stroke-linejoin="round" paint-order="stroke" d="M24.500 6v26.500l6-5.500 4.300 9.600 5-2.300-4.300-9.300h8.200z"/>
+  <!-- front of the box, then the front flaps -->
+  <path fill="#c9dbff" d="M15 34 32 42.500V58L15 49.500z"/>
+  <path fill="#8fb4ff" d="M49 34 32 42.500V58l17-8.500z"/>
+  <path fill="#fff" d="M15 34 32 42.500 25.500 48.500 8.500 40z"/>
+  <path fill="#dbe6ff" d="M49 34 32 42.500l6.500 6L55.500 40z"/>
+</svg>
