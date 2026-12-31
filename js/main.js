@@ -11,7 +11,6 @@
     terminal: pad('<path d="M5 7l5 5-5 5M12.500 18H19"/>'),
     settings: pad('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/>'),
     itch: pad('<path d="M4 4h16l1.500 4a2.500 2.500 0 0 1-4.800.6 2.500 2.500 0 0 1-4.700 0 2.500 2.500 0 0 1-4.700 0A2.500 2.500 0 0 1 2.500 8zM4 11v9h16v-9"/><path d="M12 13.500l-2.800 3h5.600z"/>'),
-    youtube: pad('<rect x="2.500" y="5.500" width="19" height="13" rx="4"/><path d="M10.300 9.300v5.400l4.500-2.700z" fill="currentColor"/>'),
     github: pad('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>'),
     linkedin: pad('<rect x="3" y="8" width="18" height="12" rx="2.500"/><path d="M9 8V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v2M3 13h18"/>'),
     search: pad('<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>'),
