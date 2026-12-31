@@ -1,55 +1,39 @@
-/* The facecam. Jai is drawn here in the same flat shapes as the wallpaper.
-   Each layer slides by a different amount, which is what turns the head. */
+/* The facecam. Jai's portrait is media/jai.png; the eyes are redrawn on top so they
+   can look around, and the head bends a little toward whatever Jai is looking at. */
 const Facecam = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), cam = $('#cam'), talk = $('#talk');
-  const N = 420, C = { skin: '#e9a77f', skin2: '#cf8662', lip: '#a85648', hair: '#101d62', hair2: '#2d53cd', hair3: '#091343', frame: '#ffffff', eye: '#0a1440', suit: '#e2414f', suit2: '#b92b43', web: '#8d1d38', strap: '#173aa8', strap2: '#3f74f5' };
-  const faces = $$('canvas.me').map(c => { c.width = c.height = N; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Jai, with messy dark hair and white glasses, looking at your pointer'); return c; }), pens = faces.map(c => c.getContext('2d'));
+  const N = 420, S = N / 800, art = document.createElement('canvas'), a = art.getContext('2d', { willReadFrequently: true }); art.width = art.height = N;
+  const faces = $$('canvas.me').map(c => { c.width = c.height = N; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Jai, with messy black hair, clear glasses and a Spider-Man suit, looking at your pointer'); return c; }), pens = faces.map(c => c.getContext('2d'));
   const L = { x: 0, y: 0, ex: 0, ey: 0 }; let key = '', shut = 0, blink = 2500, px = null, py = 0, seen = performance.now(), asleep = false, other = null, tt, talking = 0, happy = 0;
 
-  const HAIR = 'M124 216Q104 198 100 172L76 182Q84 162 94 150L62 142Q82 132 92 116L72 94Q98 98 112 82L106 54Q128 64 146 50Q176 24 214 26L230 8Q236 22 250 28Q298 38 318 76L344 78Q332 90 334 104Q346 142 330 180Q326 202 312 220Q308 196 298 170Q294 184 284 192Q270 178 262 158Q256 180 240 190Q226 176 218 156Q206 180 184 189Q180 174 184 158Q164 178 144 187Q144 176 150 164Q130 186 124 216Z';
-  function draw(g, o) {
-    const fill = (c, d) => { g.fillStyle = c; g.fill(new Path2D(d)); }, line = (c, w, d) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); };
-    const at = (d, f) => { g.save(); g.translate(L.x * d, L.y * d * .6); f(); g.restore(); };
-    g.clearRect(0, 0, N, N);
-    /* Shoulders, suit and backpack straps */
-    at(2, () => {
-      fill(C.suit, 'M34 420C38 366 78 348 138 336L176 318H244L282 336C342 348 382 366 386 420Z'); fill(C.suit2, 'M210 330L244 318L282 336C342 348 382 366 386 420H210Z');
-      line(C.web, 3, 'M210 344V420M176 338L150 420M244 338L270 420M148 358Q210 388 272 358M136 388Q210 420 284 388M84 372L66 420M336 372L354 420');
-      fill(C.strap, 'M96 346L132 336C124 362 120 390 120 420H78C80 390 86 366 96 346Z'); fill(C.strap, 'M324 346L288 336C296 362 300 390 300 420H342C340 390 334 366 324 346Z'); fill(C.strap2, 'M96 346L108 342C98 368 92 392 92 420H78C80 390 86 366 96 346Z');
-    });
-    at(4, () => { fill(C.skin2, 'M170 280H250V322Q210 354 170 322Z'); });
-    /* Head */
-    at(6, () => fill(C.hair, 'M118 252C92 190 96 96 146 66C196 38 274 44 306 88C334 128 330 200 300 252Z'));
-    at(5, () => { fill(C.skin2, 'M112 214C98 208 92 226 98 242C102 256 112 262 122 256ZM308 214C322 208 328 226 322 242C318 256 308 262 298 256Z'); });
-    at(9, () => {
-      fill(C.skin, 'M118 150H302V222C302 274 262 314 210 322C158 314 118 274 118 222Z');
-      fill(C.skin2, 'M302 150V222C302 274 262 314 210 322C254 300 276 262 278 206V150Z');
-    });
-    at(14, () => {
-      fill(C.skin2, 'M210 226L224 262Q212 270 199 262Z');
-      const eyes = [172, 248];
-      if (o.closed || o.happy) for (const x of eyes) line(C.eye, 5, o.happy ? `M${x - 13} 230Q${x} 213 ${x + 13} 230` : `M${x - 13} 224Q${x} 234 ${x + 13} 224`);
-      else for (const x of eyes) {
-        const ix = x + L.ex * 7, iy = 224 + L.ey * 4.5;
-        g.save(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, 224, 15, 12.5, 0, 0, 7); g.fill(); g.clip();
-        g.fillStyle = C.eye; g.beginPath(); g.arc(ix, iy, 9, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ix + 3, iy - 3.5, 2.8, 0, 7); g.fill(); g.restore();
-        line(C.eye, 4, `M${x - 15} 219Q${x} 206 ${x + 15} 219`);
-      }
-      const up = o.happy ? -5 : o.closed ? 2 : L.ey * 2; line(C.hair, 8, `M152 ${197 + up}Q170 ${187 + up} 190 ${196 + up}M230 ${196 + up}Q250 ${187 + up} 268 ${197 + up}`);
-      if (o.mouth) { fill('#7d2c3a', 'M188 283Q210 279 232 283Q228 304 210 304Q192 304 188 283Z'); fill('#fff', 'M192 283Q210 280 228 283L226 288H194Z'); }
-      else line(C.lip, 5, o.happy ? 'M184 282Q210 306 236 282' : o.asleep ? 'M199 290Q210 293 221 290' : 'M190 289Q212 299 232 284');
-    });
-    /* Glasses */
-    at(17, () => {
-      for (const x of [172, 248]) { g.beginPath(); g.roundRect(x - 32, 199, 64, 50, 15); g.fillStyle = '#ffffff24'; g.fill(); g.strokeStyle = C.frame; g.lineWidth = 6; g.stroke(); }
-      line(C.frame, 6, 'M204 218Q210 212 216 218M140 216L118 210M280 216L302 210');
-    });
-    /* Messy hair, swept to one side: one mass, a shaded side, then lit locks */
-    at(12, () => {
-      fill(C.hair, HAIR); g.save(); g.clip(new Path2D(HAIR)); fill(C.hair3, 'M252 0Q322 92 292 240H370V0Z'); g.restore();
-      fill(C.hair2, 'M238 42Q162 42 120 108Q172 74 238 42ZM250 62Q186 74 156 142Q204 100 250 62ZM262 84Q226 108 218 150Q246 120 262 84ZM112 108Q94 132 104 166Q114 136 112 108Z');
-      fill(C.hair, 'M284 66Q318 96 312 150Q304 104 284 66Z');
-    });
+  const img = new Image(); let out = null;
+  /* How far each pixel follows the turn: most at the nose, none at the shoulders. */
+  const pull = new Float32Array(N * N), ease = (p, q, v) => { v = clamp((v - p) / (q - p), 0, 1); return v * v * (3 - 2 * v); };
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) pull[i] = (.45 + .55 * (1 - ease(0, 1, Math.hypot((x - 212) / 160, (y - 195) / 190)))) * (1 - ease(265, 385, y));
+  /* Eyes in the picture's own 800 px grid: opening, iris centre, closed lid and lash */
+  const EYES = [
+    { hole: 'M300 371Q314 354 331 353.500Q347 354 356 366L364.500 378Q345 377 331 380Q312 380 300 371Z', x: 331.2, lid: 'M286 369Q302 350 331 349Q354 350 366 379Q350 384 331 384Q302 384 286 369Z', lash: 'M288 369Q306 379 331 380Q352 380 366 377' },
+    { hole: 'M448 378L452 366Q461 354 476 353.500Q493 353 507 370Q496 379 476 380Q462 380 448 378Z', x: 476.2, lid: 'M442 379Q452 350 476 349Q503 349 520 368Q506 384 476 384Q456 384 442 379Z', lash: 'M442 377Q456 381 476 380Q502 379 518 368' }
+  ].map(e => ({ x: e.x, hole: new Path2D(e.hole), lid: new Path2D(e.lid), lash: new Path2D(e.lash) }));
+
+  function draw(closed) {
+    a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, N, N); a.drawImage(img, 0, 0, N, N); a.setTransform(S, 0, 0, S, 0, 0);
+    const dot = (x, y, r, c) => { a.fillStyle = c; a.beginPath(); a.arc(x, y, r, 0, 7); a.fill(); };
+    for (const e of EYES) {
+      if (closed) { a.fillStyle = '#df996c'; a.fill(e.lid); a.strokeStyle = '#1b1a20'; a.lineWidth = 5; a.lineCap = 'round'; a.stroke(e.lash); continue; }
+      const x = e.x + L.ex * 9, y = 366.6 + L.ey * 4;
+      a.save(); a.clip(e.hole); a.fillStyle = '#c4bfbf'; a.fillRect(e.x - 40, 340, 80, 50); a.translate(0, 5); a.fillStyle = '#f1eeec'; a.fill(e.hole); a.translate(0, -5);
+      dot(x, y, 15.8, '#141319'); dot(x + 2, y + 3, 9, '#26242a'); dot(x, y, 6, '#0c0b10'); dot(x - 6.8, y - 2.9, 3.3, '#fff'); a.restore();
+    }
+    const s = a.getImageData(0, 0, N, N).data, d = out.data, mx = L.x * 12, my = L.y * 7;
+    for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+      const u = x - pull[i] * mx, v = y - pull[i] * my, o = i * 4;
+      if (u < 0 || v < 0 || u >= N - 1 || v >= N - 1) { const q = (Math.min(N - 1, Math.max(0, Math.round(v))) * N + Math.min(N - 1, Math.max(0, Math.round(u)))) * 4; for (let c = 0; c < 4; c++) d[o + c] = s[q + c]; continue; }
+      const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0, p = (y0 * N + x0) * 4, r = p + N * 4;
+      const A = (1 - fx) * (1 - fy) * s[p + 3], B = fx * (1 - fy) * s[p + 7], C = (1 - fx) * fy * s[r + 3], D = fx * fy * s[r + 7], t = A + B + C + D;
+      d[o + 3] = t; if (t) for (let c = 0; c < 3; c++) d[o + c] = (A * s[p + c] + B * s[p + 4 + c] + C * s[r + c] + D * s[r + 4 + c]) / t;
+    }
+    pens.forEach((p, i) => { if (faces[i].offsetWidth) p.putImageData(out, 0, 0); });
   }
   function tick(t) {
     requestAnimationFrame(tick); if (document.hidden) return;
@@ -61,11 +45,12 @@ const Facecam = (() => {
     if (asleep) { tx = .1; ty = .9; }
     const k = calm.matches ? 1 : 0; L.ex += (tx - L.ex) * (k || .3); L.ey += (ty - L.ey) * (k || .3); L.x += (tx - L.x) * (k || .1); L.y += (ty - L.y) * (k || .1);
     if (!calm.matches && t > blink) { shut = 8; blink = t + 2600 + Math.random() * 3500; } shut--;
-    const f = { asleep, closed: shut > 0 || asleep, happy: t < happy, mouth: !asleep && !calm.matches && t < talking && Math.sin(t / 62) > -.1 };
-    const n = [L.x * 40, L.y * 30, L.ex * 24, L.ey * 16].map(Math.round).join() + f.closed + f.happy + f.mouth; if (n !== key) { key = n; pens.forEach((p, i) => { if (faces[i].offsetWidth) draw(p, f); }); }
+    const nod = !calm.matches && !asleep && t < Math.max(talking, happy) ? Math.sin(t / 95) * .22 : 0, closed = shut > 0 || asleep;
+    const n = [L.x * 40, (L.y + nod) * 30, L.ex * 24, L.ey * 16].map(Math.round).join() + closed; if (n !== key) { key = n; const y = L.y; L.y += nod; draw(closed); L.y = y; }
   }
   for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, v => { if (v.clientX !== undefined) { px = v.clientX; py = v.clientY; } seen = performance.now(); }, { passive: true });
-  pens.forEach(p => draw(p, {})); Windows.on('about', 'open', () => { key = ''; }); requestAnimationFrame(tick);
+  Windows.on('about', 'open', () => { key = ''; });
+  img.onload = () => { out = pens[0].createImageData(N, N); draw(false); requestAnimationFrame(tick); }; img.src = 'media/jai.png';
 
   /* ---------- Talking ---------- */
   function hush() { clearTimeout(tt); talk.classList.remove('on'); }
